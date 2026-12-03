@@ -266,7 +266,29 @@ pwsh ./fix.ps1 -All
 pwsh ./lint.ps1 -All
 ```
 
-### 3. Code Coverage
+### 3. Self-Hosted Tool Versions
+
+VersionMark lints `.versionmark.yaml` and captures and publishes the tool versions of this repository with the tool
+it has just built, never with an earlier release, so it is not pinned in `.config/dotnet-tools.json` or listed in
+`.versionmark.yaml` (the build notes record the version being built). Locally, `pwsh ./lint.ps1 -Check versionmark`
+builds `src/DemaConsulting.VersionMark` and lints `.versionmark.yaml` with it. In CI, every job that captures or
+publishes versions installs the package built by the same run from its build artifact only (a temporary
+`nuget.config` whose only source is the artifact folder) and runs `--validate` with it before using it:
+
+- The build job packs the tool after its unit tests pass, installs that package, and captures its own versions.
+- The quality-checks job waits for the build job, runs `lint.ps1 -All -Skip versionmark`, and lints
+  `.versionmark.yaml` with the installed package.
+- The integration-test jobs capture their versions after the installed package passes `--validate`.
+- The `build-docs` job captures its versions and publishes the report of every job with the installed package.
+
+To run the built tool locally:
+
+```bash
+dotnet run --project src/DemaConsulting.VersionMark \
+  --configuration Release --framework net10.0 -- --lint
+```
+
+### 4. Code Coverage
 
 Maintain or improve code coverage. Use the `--collect "XPlat Code Coverage"` option when running tests.
 

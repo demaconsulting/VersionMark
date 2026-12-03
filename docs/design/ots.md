@@ -58,3 +58,10 @@ and their requirements and verification evidence are in the `ots/tools/` folders
 - WeasyPrint — HTML-to-PDF conversion tool
 - xUnit — unit-testing framework
 - YamlLint — YAML lint and auto-fix tool
+
+VersionMark itself is not an OTS tool of this repository. The pipeline lints `.versionmark.yaml` and captures and
+publishes the tool versions with the VersionMark it has just built (self-hosting): `lint.ps1` runs the tool from the
+local build output, and each CI job that captures or publishes versions installs the package built by the same run,
+only from that run's build artifact, after its unit tests have passed, and self-validates it with `--validate` before
+using it. No earlier release of VersionMark is pinned in `.config/dotnet-tools.json` or captured through
+`.versionmark.yaml`; the build notes record the version being built.
