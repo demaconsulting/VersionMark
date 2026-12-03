@@ -74,7 +74,7 @@ The command that [[#silent-error]] prints shows one despite `--silent`.
 - `--report is required for publish mode`: add `--report <file>`; see [[publish]].
 - `No JSON files found matching patterns`: no capture file is in the current folder, or the patterns are wrong.
 - `Failed to parse JSON file`: a capture file is not valid JSON. Capture it again.
-- `Failed to open log file`: the folder of `--log` does not exist or the file is locked.
+- `Failed to open log file`: the folder of `--log` cannot be created (a file has its name) or the file is locked.
 - `Unsupported argument`: check the spelling against [[command-line]]. `help` must come first.
   The command that [[#unknown-option]] prints shows the error.
 - `The -- separator is only valid in capture or publish mode`: put `--capture` or `--publish` before `--`, as

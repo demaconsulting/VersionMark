@@ -97,3 +97,29 @@ sections:
                   failure automatically even when output is silenced.
                 tests:
                   - Context_WriteError_SetsErrorExitCode
+
+              - id: VersionMark-Context-OptionValues
+                title: >-
+                  The Context class shall report an option name of the tool given as the value of
+                  another option as a missing value, and report argument errors without a parameter name.
+                justification: |
+                  An option such as --log must not silently take another option (for example
+                  --silent) as its value and create a file of that name. Argument error messages
+                  are printed to users, so they must not end in "(Parameter 'args')". Other values
+                  that start with '-' remain valid values.
+                tests:
+                  - Context_Create_UnknownArgument_MessageHasNoParameterName
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_JobIdFlag_DashValue_SetsJobId
+
+              - id: VersionMark-Context-LogFolder
+                title: >-
+                  The Context class shall create the missing folder of the log file, and report a
+                  folder that cannot be created as an error.
+                justification: |
+                  A log file directed into a folder that a later CI step collects must be written
+                  even when the folder does not exist yet.
+                tests:
+                  - Context_Create_LogFlag_MissingFolder_CreatesFolder
+                  - Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException

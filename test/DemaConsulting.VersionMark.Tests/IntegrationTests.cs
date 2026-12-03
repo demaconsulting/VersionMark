@@ -29,6 +29,7 @@ namespace DemaConsulting.VersionMark.Tests;
 /// <summary>
 ///     Integration tests that run the VersionMark application through dotnet.
 /// </summary>
+[Collection("Sequential")]
 public class IntegrationTests
 {
     private readonly string _dllPath;
@@ -944,5 +945,100 @@ tools:
         // Assert: the cards hold command examples, and every one gave the result its card states
         Assert.True(report.CommandsRun > 0, "The help cards contain no command examples.");
         report.AssertSucceeded();
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given as the value of --log is reported as a missing value,
+    ///     without a parameter name in the message.
+    /// </summary>
+    [Fact]
+    public void VersionMark_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Act
+        var exitCode = Runner.Run(out var output, "dotnet", _dllPath, "--log", "--silent");
+
+        // Assert
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: --log requires a filename argument", output);
+        Assert.DoesNotContain("(Parameter", output);
+    }
+
+    /// <summary>
+    ///     Test that the log and results files are written into folders that did not exist.
+    /// </summary>
+    [Fact]
+    public void VersionMark_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange: log and results paths in folders that do not exist yet
+        var root = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        var logFile = PathHelpers.SafePathCombine(root, Path.Combine("logs", "validate.log"));
+        var resultsFile = PathHelpers.SafePathCombine(root, Path.Combine("results", "validate.trx"));
+        try
+        {
+            // Act
+            var exitCode = Runner.Run(
+                out _, "dotnet", _dllPath, "--validate", "--silent", "--log", logFile, "--results", resultsFile);
+
+            // Assert
+            Assert.Equal(0, exitCode);
+            Assert.True(File.Exists(logFile));
+            Assert.True(File.Exists(resultsFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void VersionMark_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: the folder of the log file is an existing file
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            // Act
+            var exitCode = Runner.Run(
+                out var output, "dotnet", _dllPath, "--version", "--log", Path.Combine(blocker, "out.log"));
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to open log file", output);
+            Assert.DoesNotContain("Unexpected error", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void VersionMark_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: the folder of the results file is an existing file
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            // Act
+            var exitCode = Runner.Run(
+                out var output, "dotnet", _dllPath, "--validate", "--results", Path.Combine(blocker, "out.trx"));
+
+            // Assert
+            Assert.Equal(1, exitCode);
+            Assert.Contains("Error: Failed to write results file:", output);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
     }
 }

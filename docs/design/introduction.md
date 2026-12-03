@@ -23,13 +23,16 @@ Local items:
 
 - **VersionMark**: system, subsystem, and unit design for all local components.
 
-OTS items:
+Runtime OTS items:
 
 - **DemaConsulting.HelpCards**: integration and usage design.
 - **DemaConsulting.TestResults**: integration and usage design.
 - **FileSystemGlobbing**: integration and usage design.
-- **SysML2Tools**: integration and usage design.
 - **YamlDotNet**: integration and usage design.
+
+OTS tools:
+
+- **SysML2Tools**: integration and usage design.
 
 The following topics are out of scope:
 

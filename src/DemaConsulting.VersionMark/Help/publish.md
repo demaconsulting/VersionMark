@@ -66,4 +66,4 @@ one bullet per version, with the jobs that captured it: `- **git**: 2.43.0 (linu
 document, as [[#depth]] shows.
 Its default is the value of `--depth`, which is 1 when not given.
 
-The report file is overwritten, and its folder must exist.
+The report file is overwritten, and a missing folder is created.

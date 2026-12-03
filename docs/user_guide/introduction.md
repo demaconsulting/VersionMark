@@ -41,7 +41,7 @@ compliance evidence is generated automatically on every CI run.
 
 - **Requirements Traceability**: Every requirement is linked to passing tests, and a trace matrix is
   auto-generated on each release.
-- **Linting Enforcement**: LintMark, TextLint, and yamllint are enforced before any build proceeds.
+- **Linting Enforcement**: LintMark, TextLint, and YamlLint are enforced before any build proceeds.
 - **Automated Audit Documentation**: Each release ships with generated requirements, justifications,
   trace matrix, and quality reports.
 - **CodeQL and SonarCloud**: Security and quality analysis runs on every build.
@@ -126,8 +126,16 @@ This generates a Markdown file consolidating versions from all jobs.
 
 The `--help` usage text ends with a pointer to the built-in help.
 
+The folder of every file the tool writes (`--log`, `--output`, `--report`, and `--results`) is
+created when it does not exist, for example with `--log artifacts/logs/versionmark.log`. Another
+option of the tool is never taken as an option value: `--log --silent` reports that `--log` needs
+a file name.
+
 Argument errors, such as an unknown option or an option without its value, are found before
-`--silent` and `--log` take effect, so they are always printed and never logged.
+`--silent` and `--log` take effect, so they are always printed and never logged. Errors found
+later, such as a results file that cannot be written, follow `--silent` and `--log`: they are
+hidden from the console by `--silent`, written to the log file by `--log`, and still give exit
+code 1.
 
 ## Built-in Help
 

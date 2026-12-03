@@ -71,8 +71,9 @@ instance.
 - *Role*: Provider.
 - *Contract*: First offers the arguments to `HelpCommand.TryRun` and, when the help command
   answers, returns its exit code. Otherwise creates `Context`, calls `Run`, returns
-  `context.ExitCode`. Catches `ArgumentException` and `InvalidOperationException`; writes to
-  `Console.Error`; returns exit code `1`. Re-throws other exceptions.
+  `context.ExitCode`. Catches expected failures (`Program.IsExpectedError`: argument, operation,
+  file-system, and bad-data exceptions); writes `Error: {message}` to `Console.Error`; returns exit
+  code `1`. Re-throws other exceptions.
 - *Constraints*: Called once by the .NET runtime.
 
 **`HelpCommand.TryRun(string[] args, out int exitCode)`**: Answers the `help` command from the
@@ -119,8 +120,8 @@ The Cli subsystem contains three units:
 1. **`Program`** — the entry point. It first offers the arguments to `HelpCommand.TryRun`;
    otherwise it constructs `Context` via `Context.Create`, dispatches
    to the appropriate mode helper (`RunCapture`, `RunPublish`, `RunLint`, or
-   `Validation.Run`), catches top-level `ArgumentException` and `InvalidOperationException`,
-   and returns `context.ExitCode` to the OS.
+   `Validation.Run`), catches top-level expected failures (`IsExpectedError`), and returns
+   `context.ExitCode` to the OS.
 
 2. **`Context`** — the state container. It encapsulates all parsed command-line arguments
    as strongly-typed properties and owns all output channels (stdout writer, stderr, log

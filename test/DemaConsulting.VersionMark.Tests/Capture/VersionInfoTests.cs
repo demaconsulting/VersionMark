@@ -236,18 +236,54 @@ public class VersionInfoTests
     }
 
     /// <summary>
-    ///     Test SaveToFile to invalid path throws InvalidOperationException.
+    ///     Test SaveToFile to a path whose folder cannot be created throws InvalidOperationException.
     /// </summary>
     [Fact]
     public void VersionInfo_SaveToFile_InvalidPath_ThrowsInvalidOperationException()
     {
-        // Arrange
+        // Arrange: the folder of the output file is an existing file, so it cannot be created
         var versionInfo = new VersionInfo("job-123", []);
-        var invalidPath = Path.Combine(Path.GetTempPath(), "non-existent-directory", "file.json");
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            var invalidPath = Path.Combine(blocker, "file.json");
 
-        // Act & Assert
-        var exception = Assert.Throws<InvalidOperationException>(() => versionInfo.SaveToFile(invalidPath));
-        Assert.Contains("Failed to save", exception.Message);
+            // Act & Assert
+            var exception = Assert.Throws<InvalidOperationException>(() => versionInfo.SaveToFile(invalidPath));
+            Assert.Contains("Failed to save", exception.Message);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test SaveToFile creates the missing folder of the output file.
+    /// </summary>
+    [Fact]
+    public void VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile()
+    {
+        // Arrange: an output path in a folder that does not exist yet
+        var versionInfo = new VersionInfo("job-123", new Dictionary<string, string> { ["dotnet"] = "8.0.0" });
+        var root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        var filePath = Path.Combine(root, "nested", "versionmark-job-123.json");
+        try
+        {
+            // Act
+            versionInfo.SaveToFile(filePath);
+
+            // Assert: the file was written and reads back
+            Assert.True(File.Exists(filePath));
+            Assert.Equal("8.0.0", VersionInfo.LoadFromFile(filePath).Versions["dotnet"]);
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
     }
 
     /// <summary>

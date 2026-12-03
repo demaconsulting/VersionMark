@@ -17,6 +17,7 @@ sections:
                   - VersionInfo_SaveAndLoad_RoundTripPreservesData
                   - VersionInfo_EmptyVersions_SavesAndLoadsCorrectly
                   - VersionInfo_SpecialCharacters_SavesAndLoadsCorrectly
+                  - VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile
 
               - id: VersionMark-VersionInfo-Load
                 title: The VersionInfo class shall load version data from a JSON file.
@@ -29,6 +30,7 @@ sections:
                   - VersionInfo_SaveAndLoad_RoundTripPreservesData
                   - VersionInfo_EmptyVersions_SavesAndLoadsCorrectly
                   - VersionInfo_SpecialCharacters_SavesAndLoadsCorrectly
+                  - VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile
 
               - id: VersionMark-VersionInfo-Error
                 title: The VersionInfo class shall report errors when JSON files cannot be read or parsed.

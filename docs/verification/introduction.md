@@ -30,20 +30,25 @@ This document covers verification of six in-house subsystems within the VersionM
 
 It also covers verification evidence for the following Off-The-Shelf (OTS) components:
 
+- **DemaConsulting.HelpCards** - built-in help library (runtime)
+- **DemaConsulting.TestResults** - TRX/JUnit result serialization library (runtime)
+- **Microsoft.Extensions.FileSystemGlobbing** - glob-pattern file matching library (runtime)
+- **YamlDotNet** - YAML parsing library (runtime)
 - **BuildMark** - build notes generation tool
-- **DemaConsulting.HelpCards** - built-in help library
-- **DemaConsulting.TestResults** - TRX/JUnit result serialization library
+- **CanvasNet** - diagram and image rendering tool
 - **FileAssert** - file content assertion tool
-- **Microsoft.Extensions.FileSystemGlobbing** - glob-pattern file matching library
+- **LintMark** - Markdown lint and auto-fix tool
 - **Pandoc** - document conversion tool
 - **ReqStream** - requirements traceability tool
 - **ReviewMark** - code review enforcement tool
 - **SarifMark** - SARIF report tool
 - **SonarMark** - SonarCloud report tool
+- **SonarScanner** - SonarCloud static analysis scanner
 - **SysML2Tools** - SysML2 architecture modeling and diagram rendering tool
+- **TextLint** - spell-checking tool
 - **WeasyPrint** - HTML-to-PDF conversion tool
 - **xUnit** - unit testing framework
-- **YamlDotNet** - YAML parsing library
+- **YamlLint** - YAML lint and auto-fix tool
 
 This document does not cover installation, end-user usage patterns, or CI/CD pipeline
 configuration. Those topics are addressed in the VersionMark User Guide and the
@@ -71,10 +76,12 @@ In-house items have parallel artifacts in the following locations:
   `test/DemaConsulting.VersionMark.Tests/Configuration/VersionMarkConfigTests.cs`, and
   `test/DemaConsulting.VersionMark.Tests/Utilities/PathHelpersTests.cs`
 
-OTS items (no design documentation) have artifacts in these locations:
+Runtime OTS items have artifacts in `docs/reqstream/ots/`, `docs/design/ots/`, and
+`docs/verification/ots/`, for example `docs/verification/ots/yaml-dot-net.md`. OTS tools never ship
+and have artifacts in the `ots/tools/` folders:
 
-- Requirements: `docs/reqstream/ots/`, for example `docs/reqstream/ots/buildmark.yaml`
-- Verification: `docs/verification/ots/`, for example `docs/verification/ots/buildmark.md`
+- Requirements: `docs/reqstream/ots/tools/`, for example `docs/reqstream/ots/tools/buildmark.yaml`
+- Verification: `docs/verification/ots/tools/`, for example `docs/verification/ots/tools/buildmark.md`
 
 Review-sets are defined in `.reviewmark.yaml`.
 

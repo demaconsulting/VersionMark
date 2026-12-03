@@ -20,4 +20,7 @@ package VersionMark_VersionInfo {
         attribute versions_key : String [0..*];
         attribute versions_value : String [0..*];
     }
+
+    // VersionInfo creates the folder of the JSON file before writing it.
+    dependency VersionInfo to VersionMark_PathHelpers::PathHelpers;
 }

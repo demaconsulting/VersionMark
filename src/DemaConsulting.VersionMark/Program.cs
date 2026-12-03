@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.Reflection;
+using System.Text.Json;
 using DemaConsulting.VersionMark.Capture;
 using DemaConsulting.VersionMark.Cli;
 using DemaConsulting.VersionMark.Configuration;
@@ -70,9 +71,10 @@ internal static class Program
     ///         <see cref="Context.Create"/> would reject it. Its exit code is returned as is.
     ///     </para>
     ///     <para>
-    ///         <see cref="ArgumentException"/> and <see cref="InvalidOperationException"/> are the
-    ///         expected user-facing error types and are converted to exit code 1. All other exception
-    ///         types indicate unexpected conditions and are re-thrown after printing a message.
+    ///         Expected failures (see <see cref="IsExpectedError"/>) have their messages written to
+    ///         stderr as <c>Error: {message}</c>, and exit code 1 is returned without a stack trace. All
+    ///         other exception types indicate unexpected conditions and are re-thrown after printing a
+    ///         message.
     ///     </para>
     /// </remarks>
     /// <param name="args">Command-line arguments.</param>
@@ -96,15 +98,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions and return error code
-            Console.Error.WriteLine($"Error: {ex.Message}");
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions and return error code
+            // Print expected failures (bad arguments, file or data problems) and return error code
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
@@ -115,6 +111,32 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>),
+    ///     bad-data errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>), and JSON
+    ///     parser errors (<see cref="JsonException"/>); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, data), so a one-line
+    ///     <c>Error:</c> message and exit code 1 serve the user better than a stack trace and a runtime
+    ///     crash code. YAML parser errors are not listed because <see cref="VersionMarkConfig"/>, the only
+    ///     unit that uses YamlDotNet, reports them itself; VersionMark makes no network calls, so no HTTP
+    ///     exception is listed either. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or JsonException;
 
     /// <summary>
     ///     Runs the program logic based on the provided context.
@@ -298,8 +320,10 @@ internal static class Program
             context.WriteLine("");
             context.WriteLine($"Version information saved to {outputFile}");
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
+            // Report expected failures (such as an output folder that cannot be created) through the
+            // context, so --silent and --log apply to them like to every other error of the run
             context.WriteError($"Error: {ex.Message}");
         }
     }
@@ -348,14 +372,17 @@ internal static class Program
             // Generate markdown report
             var markdown = MarkdownFormatter.Format(versionInfos, context.ReportDepth);
 
-            // Write markdown to report file
+            // Create the folder of the report file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ReportFile);
             File.WriteAllText(context.ReportFile, markdown, System.Text.Encoding.UTF8);
 
             context.WriteLine("");
             context.WriteLine($"Report successfully written to {context.ReportFile}");
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
+            // Report expected failures (such as an output folder that cannot be created) through the
+            // context, so --silent and --log apply to them like to every other error of the run
             context.WriteError($"Error: {ex.Message}");
         }
     }

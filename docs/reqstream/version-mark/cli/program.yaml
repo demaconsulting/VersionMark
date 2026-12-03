@@ -48,6 +48,8 @@ sections:
                   - Program_Run_WithPublishCommandInvalidJson_ReturnsError
                   - Program_Run_WithPublishCommand_GeneratesMarkdownReport
                   - Program_Run_WithPublishCommandCustomDepth_AdjustsHeadingLevels
+                  - Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder
+                  - Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext
 
               - id: VersionMark-Program-RunLint
                 title: The Program class shall orchestrate the lint workflow.
@@ -80,3 +82,22 @@ sections:
                   topics with worked examples are.
                 tests:
                   - Program_Run_WithHelpFlag_DisplaysUsageInformation
+
+              - id: VersionMark-Program-ExpectedErrors
+                title: >-
+                  The Program class shall report a failure caused by arguments, files, or input data as
+                  a single `Error:` line on standard error and return exit code 1.
+                justification: |
+                  These failures come from what the user supplied, so they are reported as a plain
+                  message rather than as an unexpected error with a stack trace. The capture and publish
+                  modes report them through the context, so --silent and --log apply. Any other failure
+                  is still reported as an unexpected error and re-thrown so the runtime records it.
+                  The `Program_Main_*` tests verify the report and exit code end to end with file
+                  failures; the `Program_IsExpectedError_*` tests verify which failure types take that
+                  same path.
+                tests:
+                  - Program_Main_LogFolderIsFile_PrintsErrorAndReturnsOne
+                  - Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne
+                  - Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext
+                  - Program_IsExpectedError_UserFacingFailures_ReturnsTrue
+                  - Program_IsExpectedError_OtherException_ReturnsFalse

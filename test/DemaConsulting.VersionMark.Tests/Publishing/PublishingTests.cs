@@ -28,6 +28,7 @@ namespace DemaConsulting.VersionMark.Tests.Publishing;
 /// <summary>
 ///     Subsystem tests for the Publishing subsystem (capture data to markdown report pipeline).
 /// </summary>
+[Collection("Sequential")]
 public class PublishingTests
 {
     /// <summary>

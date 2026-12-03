@@ -9,6 +9,8 @@ combination, protecting callers against path-traversal attacks. It verifies that
 resolved combined path remains within the specified base directory before returning it.
 `PathHelpers.SafePathCombine` is used by `Validation.TemporaryDirectory` when constructing
 file paths inside isolated temporary directories for self-validation tests.
+`PathHelpers.CreateParentDirectory` creates the missing folder of every output file the tool
+writes (log file, results file, captured versions, and report) before it is written.
 
 **Note**: `Path.GetFullPath` normalizes `.`/`..` segments but does not resolve symlinks
 or reparse points, so this check guards against string-level traversal only.
@@ -39,10 +41,18 @@ positives for valid in-base names that begin with `..` (such as `..data`). Resol
 after combining handles all traversal patterns — `../`, embedded `/../`, absolute-path
 overrides, and platform edge cases — without fragile pre-combine string inspection.
 
+**`CreateParentDirectory(string filePath)` (internal static)** — Creates the folder that will hold
+an output file when it does not exist. Rejects a null, empty, or blank path, resolves the folder of
+`Path.GetFullPath(filePath)`, and calls `Directory.CreateDirectory`, which creates every missing
+folder on the path and leaves an existing folder as it is. A bare file name refers to the current
+folder, which already exists.
+
 #### Error Handling
 
 | Condition | Behavior |
 | --- | --- |
+| `filePath` null or blank (`CreateParentDirectory`) | `ArgumentNullException` or `ArgumentException` |
+| Folder cannot be created (`CreateParentDirectory`) | `IOException` or `UnauthorizedAccessException` thrown |
 | `basePath` is null | `ArgumentNullException` thrown |
 | `relativePath` is null | `ArgumentNullException` thrown |
 | Combined path escapes the base directory | `ArgumentException` thrown, identifying `relativePath` |
@@ -50,10 +60,13 @@ overrides, and platform edge cases — without fragile pre-combine string inspec
 #### Dependencies
 
 - `System.IO` (BCL) — `Path.Combine`, `Path.GetFullPath`, `Path.GetRelativePath`,
-  `Path.DirectorySeparatorChar`, `Path.AltDirectorySeparatorChar`.
+  `Path.GetDirectoryName`, `Path.DirectorySeparatorChar`, `Path.AltDirectorySeparatorChar`,
+  `Directory.CreateDirectory`.
 
 #### Callers
 
 - `Validation.TemporaryDirectory` (SelfTest subsystem) — calls `SafePathCombine` to
   construct paths inside temporary directories, using a `Guid`-based relative name under
   `Path.GetTempPath()`.
+- `Context.OpenLogFile`, `VersionInfo.SaveToFile`, `Program.RunPublish`, and
+  `Validation.WriteResultsFile` — call `CreateParentDirectory` before writing their output file.

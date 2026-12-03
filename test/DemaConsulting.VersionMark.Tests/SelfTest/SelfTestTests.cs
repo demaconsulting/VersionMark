@@ -26,6 +26,7 @@ namespace DemaConsulting.VersionMark.Tests.SelfTest;
 /// <summary>
 ///     Subsystem tests for the SelfTest subsystem.
 /// </summary>
+[Collection("Sequential")]
 public class SelfTestTests
 {
     /// <summary>
@@ -201,4 +202,98 @@ public class SelfTestTests
         Assert.Equal(0, context.ExitCode);
     }
 #pragma warning restore S4144
+
+    /// <summary>
+    ///     Test that the self-validation results file is written into a folder that did not exist.
+    /// </summary>
+    [Fact]
+    public void SelfTest_Run_ResultsInMissingFolder_CreatesFolder()
+    {
+        // Arrange: a results path in a folder that does not exist yet
+        var root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        var resultsFile = Path.Combine(root, "results", "validation.trx");
+        try
+        {
+            using var context = Context.Create(["--validate", "--silent", "--results", resultsFile]);
+
+            // Act
+            Validation.Run(context);
+
+            // Assert
+            Assert.Equal(0, context.ExitCode);
+            Assert.True(File.Exists(resultsFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error.
+    /// </summary>
+    [Fact]
+    public void SelfTest_Run_ResultsFolderIsFile_ReportsError()
+    {
+        // Arrange: the folder of the results file is an existing file; capture stderr
+        var blocker = Path.GetTempFileName();
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+            using var context = Context.Create(
+                ["--validate", "--results", Path.Combine(blocker, "validation.trx")]);
+
+            // Act
+            Validation.Run(context);
+
+            // Assert
+            Assert.Equal(1, context.ExitCode);
+            Assert.Contains("Error: Failed to write results file:", errWriter.ToString());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that every line of the self-validation information table has the same width, including
+    ///     the header and the separator, also when a value is longer than the minimum column width.
+    /// </summary>
+    [Fact]
+    public void SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth()
+    {
+        // Arrange: capture the output of a table with a value longer than 50 characters
+        var originalOut = Console.Out;
+        try
+        {
+            using var outWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            using var context = Context.Create([]);
+
+            // Act
+            Validation.WriteInformationTable(context,
+            [
+                ("Tool Version", "1.2.3"),
+                ("OS Version", new string('x', 70)),
+                ("Time Stamp", "2026-01-01 00:00:00 UTC")
+            ]);
+
+            // Assert: five lines (header, separator, three rows), all of one width
+            var lines = outWriter.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(5, lines.Length);
+            Assert.All(lines, line => Assert.Equal(lines[0].Length, line.Length));
+            Assert.StartsWith("| Information  | Value", lines[0]);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+        }
+    }
 }

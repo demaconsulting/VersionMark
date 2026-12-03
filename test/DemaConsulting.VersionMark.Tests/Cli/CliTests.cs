@@ -25,6 +25,7 @@ namespace DemaConsulting.VersionMark.Tests.Cli;
 /// <summary>
 ///     Subsystem tests for the Cli subsystem (Program and Context working together).
 /// </summary>
+[Collection("Sequential")]
 public class CliTests
 {
     /// <summary>

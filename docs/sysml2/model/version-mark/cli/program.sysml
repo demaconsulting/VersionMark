@@ -21,4 +21,7 @@ package VersionMark_Program {
     dependency Program to VersionMark_MarkdownFormatter::MarkdownFormatter;
     dependency Program to VersionMark_GlobMatcher::GlobMatcher;
     dependency Program to VersionMark_Validation::Validation;
+
+    // Program creates the folder of the report file before writing it.
+    dependency Program to VersionMark_PathHelpers::PathHelpers;
 }

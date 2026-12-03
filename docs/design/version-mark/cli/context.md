@@ -45,9 +45,18 @@ mode); using `--` outside capture or publish mode throws `ArgumentException`. Bo
 `InvalidOperationException` if the log file specified via `--log` cannot be opened. Returns
 the populated `Context`.
 
-**`OpenLogFile(string path)`** — Opens a `StreamWriter` with `AutoFlush = true` to `path`.
-Subsequent `WriteLine` and `WriteError` calls also write to this stream. If opening fails,
-`InvalidOperationException` is thrown with contextual information.
+**`OpenLogFile(string path)`** — Calls `PathHelpers.CreateParentDirectory` so that a log file in a
+folder that does not exist yet can be written, then opens a `StreamWriter` with `AutoFlush = true`
+to `path`. Subsequent `WriteLine` and `WriteError` calls also write to this stream. If the folder
+cannot be created or the file cannot be opened, `InvalidOperationException` is thrown with
+contextual information.
+
+**Option values** — An option that takes a value (`--log`, `--results`, `--job-id`, `--output`,
+`--report`, `--depth`, `--report-depth`) treats a following token that is one of the tool's own
+option names (an exact match against the parser's list of known options) as a missing value, so
+`--log --silent` is an error rather than a log file named `--silent`; any other value, including
+one that starts with `-`, is accepted. Every `ArgumentException` is created without a parameter
+name, so its message has no `(Parameter 'args')` suffix.
 
 **`WriteLine(string message)`** — Writes to `Console.Out` unless `Silent` is set, and
 also writes to the log file if one was opened.
@@ -64,13 +73,15 @@ triggers errors without producing unwanted output.
 | --- | --- |
 | `null` `args` passed to `Create` | `Create` throws `ArgumentNullException` |
 | Unknown argument token | `ArgumentParser` throws `ArgumentException` |
+| Option value missing, or an option name of the tool | `ArgumentParser` throws `ArgumentException` |
 | `--` used outside capture/publish | `ArgumentParser` throws `ArgumentException` |
-| Log file cannot be opened | `OpenLogFile` throws `InvalidOperationException` |
+| Log folder cannot be created or log file cannot be opened | `OpenLogFile` throws `InvalidOperationException` |
 
 #### Dependencies
 
 - `System.Console` (BCL) — output to stdout and stderr.
 - `System.IO.StreamWriter` (BCL) — log file output.
+- `PathHelpers` (Utilities subsystem) — `CreateParentDirectory` creates the folder of the log file.
 
 #### Callers
 

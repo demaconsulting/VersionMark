@@ -250,4 +250,73 @@ public class PathHelpersTests
         Assert.Equal(Path.Combine(baseDir, fileName), result);
         Assert.True(File.Exists(result));
     }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory creates every missing folder of an output file.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_MissingFolders_CreatesFolders()
+    {
+        // Arrange: a file path two folders below a fresh temporary folder
+        var root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        var filePath = Path.Combine(root, "a", "b", "output.json");
+        try
+        {
+            // Act
+            PathHelpers.CreateParentDirectory(filePath);
+
+            // Assert: the folder exists, and the file itself was not created
+            Assert.True(Directory.Exists(Path.Combine(root, "a", "b")));
+            Assert.False(File.Exists(filePath));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory accepts a bare file name, whose folder is the current folder.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_BareFileName_DoesNotThrow()
+    {
+        // Act & Assert: the current folder already exists, so nothing happens
+        var exception = Record.Exception(() => PathHelpers.CreateParentDirectory("output.json"));
+        Assert.Null(exception);
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory rejects an empty or blank path.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_BlankPath_ThrowsArgumentException()
+    {
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory("   "));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory reports a folder that cannot be created because a file has its name.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_ParentIsFile_ThrowsIOException()
+    {
+        // Arrange: an existing file used as the folder of the output file
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            var filePath = Path.Combine(blocker, "output.json");
+
+            // Act & Assert
+            Assert.Throws<IOException>(() => PathHelpers.CreateParentDirectory(filePath));
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
+    }
 }

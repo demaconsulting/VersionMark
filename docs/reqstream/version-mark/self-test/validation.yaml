@@ -66,3 +66,15 @@ sections:
                 tests:
                   - SelfTest_Run_WithResultsFlag_WritesResultsFile
                   - SelfTest_Run_WithResultsXmlFlag_WritesJUnitResultsFile
+                  - SelfTest_Run_ResultsInMissingFolder_CreatesFolder
+                  - SelfTest_Run_ResultsFolderIsFile_ReportsError
+
+              - id: VersionMark-Validation-InformationTable
+                title: >-
+                  The Validation class shall write the self-validation information table with the
+                  header, the separator, and every row at the same width.
+                justification: |
+                  The report is read as Markdown and as plain text; a row wider than the others (such
+                  as a long OS description or the time stamp) breaks the alignment of the table.
+                tests:
+                  - SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth

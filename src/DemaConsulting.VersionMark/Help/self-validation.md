@@ -49,8 +49,8 @@ reason, and the report ends with `Total Tests`, `Passed`, and `Failed` lines. Th
 test passes. `--depth` sets the level of the heading, as [[#depth]] shows.
 
 **Results files.** `--results <file>` also writes the outcome; the extension chooses the format. `.trx` writes a
-Visual Studio TRX file and `.xml` writes JUnit XML, both readable by CI test-report tasks. The folder of the file
-must exist. Any other extension is an error after the tests ran,
+Visual Studio TRX file and `.xml` writes JUnit XML, both readable by CI test-report tasks. A missing folder of
+the file is created. Any other extension is an error after the tests ran,
 as [[#bad-extension]] shows.
 
 **Evidence.** The tests have stable names, `VersionMark_CapturesVersions`, `VersionMark_GeneratesMarkdownReport`,

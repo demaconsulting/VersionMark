@@ -25,6 +25,7 @@ namespace DemaConsulting.VersionMark.Tests.Cli;
 /// <summary>
 ///     Unit tests for the Context class.
 /// </summary>
+[Collection("Sequential")]
 public class ContextTests
 {
     /// <summary>
@@ -806,5 +807,111 @@ public class ContextTests
 
         // Assert - Verify exception mentions the constraint
         Assert.Contains("capture or publish", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that argument errors carry no parameter name, so the printed message does not end in
+    ///     "(Parameter 'args')".
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnknownArgument_MessageHasNoParameterName()
+    {
+        // Act
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert
+        Assert.Equal("Unsupported argument '--unknown'", exception.Message);
+        Assert.Null(exception.ParamName);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool is not taken as the value of another option.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: --silent is an option of the tool, not a log file name
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: reported as a missing value, and no file named --silent was created
+        Assert.Equal("--log requires a filename argument", exception.Message);
+        Assert.False(File.Exists("--silent"));
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool is not taken as the value of an integer option.
+    /// </summary>
+    [Fact]
+    public void Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--depth", "--validate"]));
+
+        // Assert
+        Assert.Equal("--depth requires a depth value", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_JobIdFlag_DashValue_SetsJobId()
+    {
+        // Act
+        using var context = Context.Create(["--capture", "--job-id", "-build-1"]);
+
+        // Assert
+        Assert.Equal("-build-1", context.JobId);
+    }
+
+    /// <summary>
+    ///     Test that the log file is written into a folder that did not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesFolder()
+    {
+        // Arrange: a log file path in a folder that does not exist yet
+        var root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        var logFile = Path.Combine(root, "logs", "versionmark.log");
+        try
+        {
+            // Act
+            using (var context = Context.Create(["--log", logFile]))
+            {
+                context.WriteLine("Test message");
+            }
+
+            // Assert
+            Assert.Contains("Test message", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as an error.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException()
+    {
+        // Arrange: the folder of the log file is an existing file
+        var blocker = Path.GetTempFileName();
+        try
+        {
+            var logFile = Path.Combine(blocker, "versionmark.log");
+
+            // Act & Assert
+            var exception = Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", logFile]));
+            Assert.StartsWith("Failed to open log file", exception.Message);
+        }
+        finally
+        {
+            File.Delete(blocker);
+        }
     }
 }

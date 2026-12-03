@@ -21,8 +21,16 @@ assembly's `AssemblyInformationalVersionAttribute` at runtime, falling back to
 **`Main(string[] args)` (public static)** — First calls `HelpCommand.Default.TryRun(args, out exitCode)`. The `help`
 command is not an option, so `Context.Create` would reject it; when the help command answers, `Main` returns its exit
 code (see *Help Command* in the system design). Otherwise `Main` constructs a `Context` from command-line arguments,
-calls `Run`, and returns `context.ExitCode`. `ArgumentException` and `InvalidOperationException` are caught and
-written to `Console.Error`, returning exit code 1. Unexpected exceptions are re-thrown to generate event-log entries.
+calls `Run`, and returns `context.ExitCode`. Any exception for which `IsExpectedError` returns true is caught and
+written to `Console.Error` as `Error: {message}`, returning exit code 1. Other exceptions are written as
+`Unexpected error: {message}` and re-thrown to generate event-log entries.
+
+**`IsExpectedError(Exception ex)` (internal static)** — Returns true for `ArgumentException`,
+`InvalidOperationException`, `IOException` (and its subclasses), `UnauthorizedAccessException`,
+`FormatException`, `InvalidDataException`, and `JsonException`; false otherwise. These failures come
+from what the user supplied (arguments, files, or data), so they are reported as a plain error rather
+than as a defect. YAML parser errors are not listed because `VersionMarkConfig`, the only unit that uses
+YamlDotNet, reports them itself; VersionMark makes no network calls. Stateless; no side effects.
 
 **`Run(Context context)` (static)** — Implements the following priority-ordered dispatch:
 
@@ -44,8 +52,12 @@ the configuration via `VersionMarkConfig.Load`, reports lint issues, calls
 
 **`RunPublish(Context context)` (private static)** — Validates required arguments
 (`--report`), resolves capture files via `GlobMatcher.FindMatchingFiles`, loads each with
-`VersionInfo.LoadFromFile`, generates the report with `MarkdownFormatter.Format`, and
-writes it to the report file.
+`VersionInfo.LoadFromFile`, generates the report with `MarkdownFormatter.Format`, creates the
+folder of the report file with `PathHelpers.CreateParentDirectory` when it does not exist, and
+writes the report file. `RunCapture` and `RunPublish` catch every failure for which
+`IsExpectedError` returns true (including `IOException` and `UnauthorizedAccessException` from
+creating the output folder) and report it with `context.WriteError`, so `--silent` and `--log`
+apply to it and the exit code is 1.
 
 **`RunLint(Context context)` (private static)** — Resolves the configuration file path
 (defaulting to `.versionmark.yaml` when `context.LintFile` is null), calls
@@ -72,8 +84,9 @@ parsed.
 
 | Condition | Behavior |
 | --- | --- |
-| `ArgumentException` or `InvalidOperationException` from any mode | `context.WriteError`; `ExitCode` set to 1 |
+| `IsExpectedError` failure in capture or publish | `context.WriteError`; `ExitCode` set to 1 |
 | `ArgumentException` or `InvalidOperationException` from `Context.Create` | Written to `Console.Error`; exit code `1` |
+| Other `IsExpectedError` failure reaching `Main` | `Error: {message}` to stderr; exit code `1` |
 | Unexpected exception from `Main` | Re-thrown to propagate as unhandled exception |
 | First argument is `help` | `HelpCommand` answers; its exit code is returned without creating a `Context` |
 | `--job-id` missing in capture mode | `context.WriteError`; return |
@@ -92,6 +105,7 @@ Errors from `Context.Create` are written directly to `Console.Error` because no 
 - `VersionInfo` (Capture subsystem) — JSON serialization of captured versions.
 - `MarkdownFormatter` (Publishing subsystem) — markdown report generation.
 - `GlobMatcher` (Utilities subsystem) — glob-pattern resolution of capture files.
+- `PathHelpers` (Utilities subsystem) — creates the folder of the report file.
 - `Validation` (SelfTest subsystem) — self-validation test runner.
 
 #### Callers
