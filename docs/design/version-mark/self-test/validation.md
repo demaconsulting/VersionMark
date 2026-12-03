@@ -29,7 +29,8 @@ Test names:
 
 **`Run(Context context)` (static)** — Orchestrates the self-validation sequence:
 
-1. Calls `PrintValidationHeader` to emit a markdown heading and environment info table.
+1. Calls `PrintValidationHeader` to emit a markdown heading and environment info table, written by
+   `WriteInformationTable`.
 2. Creates a `TestResults` collection.
 3. Calls all four test helpers in order.
 4. Prints a pass/fail summary; calls `context.WriteError` if any tests failed.
@@ -58,9 +59,16 @@ a `TemporaryDirectory`, writes a `bad.versionmark.yaml` with a tool entry that h
 `command` field and no `regex`, constructs a fresh `Context`, calls `Program.Run`, and
 verifies exit code is non-zero.
 
+**`WriteInformationTable(Context context, (string Name, string Value)[] rows)` (internal static)** —
+Writes the environment information table (tool version, machine name, OS version, .NET runtime, time
+stamp). The name column is as wide as the longest name or the `Information` heading, and the value
+column is 50 characters or the longest value, so the header, the separator, and every row have the
+same width even when a value (such as a long Linux OS description) exceeds 50 characters.
+
 **`WriteResultsFile(Context context, TestResults results)` (private static)** — Inspects
 the extension of `context.ResultsFile`: `.trx` → `TrxSerializer.Serialize`; `.xml` →
-`JUnitSerializer.Serialize`; other → `context.WriteError`.
+`JUnitSerializer.Serialize`; other → `context.WriteError`. Before writing, it creates the folder
+of the results file with `PathHelpers.CreateParentDirectory` when it does not exist.
 
 #### Error Handling
 
@@ -69,6 +77,7 @@ the extension of `context.ResultsFile`: `.trx` → `TrxSerializer.Serialize`; `.
 | Any test assertion fails | Failure recorded in `TestResults`; `context.WriteError` called; `ExitCode` set to 1 |
 | `TemporaryDirectory` creation fails | `InvalidOperationException` wrapping the original exception |
 | `context.ResultsFile` extension unrecognized | `context.WriteError`; no file written |
+| Results folder or file cannot be written | `context.WriteError`; `ExitCode` set to 1 |
 | `Dispose` on `TemporaryDirectory` fails | `IOException`/`UnauthorizedAccessException` silently suppressed |
 
 #### Dependencies
@@ -77,7 +86,8 @@ the extension of `context.ResultsFile`: `.trx` → `TrxSerializer.Serialize`; `.
 - `Program` (Cli subsystem) — called re-entrantly for each functional test.
 - `VersionInfo` (Capture subsystem) — constructs and reads JSON data in publish test.
 - `PathHelpers` (Utilities subsystem) — used by `TemporaryDirectory` to construct safe
-  paths under `Path.GetTempPath()`.
+  paths under `Path.GetTempPath()`, and by `WriteResultsFile` to create the folder of the
+  results file.
 - `DemaConsulting.TestResults` (OTS) — `TestResults`, `TrxSerializer`, `JUnitSerializer`.
 
 #### Callers

@@ -27,6 +27,7 @@ namespace DemaConsulting.VersionMark.Tests;
 /// <summary>
 ///     Unit tests for the Program class.
 /// </summary>
+[Collection("Sequential")]
 public class ProgramTests
 {
     /// <summary>
@@ -928,6 +929,151 @@ tools:
         finally
         {
             Console.SetOut(originalOut);
+        }
+    }
+
+    /// <summary>
+    ///     Test that file, data, argument, and operation failures are classified as expected errors.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_UserFacingFailures_ReturnsTrue()
+    {
+        // Assert: each failure that comes from what the user supplied is an expected error
+        Assert.True(Program.IsExpectedError(new ArgumentException("bad argument")));
+        Assert.True(Program.IsExpectedError(new InvalidOperationException("bad operation")));
+        Assert.True(Program.IsExpectedError(new IOException("disk")));
+        Assert.True(Program.IsExpectedError(new DirectoryNotFoundException("folder")));
+        Assert.True(Program.IsExpectedError(new UnauthorizedAccessException("denied")));
+        Assert.True(Program.IsExpectedError(new FormatException("format")));
+        Assert.True(Program.IsExpectedError(new InvalidDataException("data")));
+        Assert.True(Program.IsExpectedError(new System.Text.Json.JsonException("json")));
+    }
+
+    /// <summary>
+    ///     Test that other exceptions are not classified as expected errors.
+    /// </summary>
+    [Fact]
+    public void Program_IsExpectedError_OtherException_ReturnsFalse()
+    {
+        // Assert: a programming error still reaches the unexpected-error path
+        Assert.False(Program.IsExpectedError(new NullReferenceException("bug")));
+    }
+
+    /// <summary>
+    ///     Test that Main reports a log folder that cannot be created as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_LogFolderIsFile_PrintsErrorAndReturnsOne()
+    {
+        // Arrange: the folder of the log file is an existing file; capture stderr
+        var blocker = Path.GetTempFileName();
+        var originalError = Console.Error;
+        try
+        {
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act
+            var result = Program.Main(["--log", Path.Combine(blocker, "versionmark.log"), "--version"]);
+
+            // Assert
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: Failed to open log file", errWriter.ToString());
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            File.Delete(blocker);
+        }
+    }
+
+    /// <summary>
+    ///     Test that publish writes the report into a folder that did not exist.
+    /// </summary>
+    [Fact]
+    public void Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder()
+    {
+        // Arrange: a JSON file in a temp folder and a report path in a missing subfolder
+        var currentDir = Directory.GetCurrentDirectory();
+        var tempDir = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        var reportFile = PathHelpers.SafePathCombine(tempDir, Path.Combine("reports", "versions.md"));
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            Directory.SetCurrentDirectory(tempDir);
+            new VersionInfo("job-1", new Dictionary<string, string> { ["dotnet"] = "8.0.0" })
+                .SaveToFile(PathHelpers.SafePathCombine(tempDir, "versionmark-job1.json"));
+
+            var originalOut = Console.Out;
+            try
+            {
+                using var outWriter = new StringWriter();
+                Console.SetOut(outWriter);
+                using var context = Context.Create(["--publish", "--report", reportFile]);
+
+                // Act
+                Program.Run(context);
+
+                // Assert
+                Assert.Equal(0, context.ExitCode);
+                Assert.Contains("dotnet", File.ReadAllText(reportFile));
+            }
+            finally
+            {
+                Console.SetOut(originalOut);
+            }
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(currentDir);
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, true);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test that Main reports a report folder that cannot be created as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne()
+    {
+        // Arrange: a JSON file to publish, and a report path whose folder is an existing file
+        var currentDir = Directory.GetCurrentDirectory();
+        var tempDir = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        var blocker = PathHelpers.SafePathCombine(tempDir, "blocker");
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            Directory.SetCurrentDirectory(tempDir);
+            File.WriteAllText(blocker, "not a folder");
+            new VersionInfo("job-1", new Dictionary<string, string> { ["dotnet"] = "8.0.0" })
+                .SaveToFile(PathHelpers.SafePathCombine(tempDir, "versionmark-job1.json"));
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act
+            var result = Program.Main(["--publish", "--report", Path.Combine(blocker, "versions.md")]);
+
+            // Assert: a plain error and exit code 1 instead of a crash
+            Assert.Equal(1, result);
+            Assert.StartsWith("Error: ", errWriter.ToString());
+            Assert.DoesNotContain("Unexpected error", errWriter.ToString());
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+            Directory.SetCurrentDirectory(currentDir);
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, true);
+            }
         }
     }
 }

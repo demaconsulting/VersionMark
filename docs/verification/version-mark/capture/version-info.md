@@ -55,6 +55,11 @@ throws `ArgumentException`. This scenario is tested by
 null throws `ArgumentException`. This scenario is tested by
 `VersionInfo_LoadFromFile_NullJson_ThrowsArgumentException`.
 
-**VersionInfo_SaveToFile_InvalidPath_ThrowsInvalidOperationException**: An invalid file
-path throws `InvalidOperationException`. This scenario is tested by
+**VersionInfo_SaveToFile_InvalidPath_ThrowsInvalidOperationException**: A file path whose
+folder cannot be created, because an existing file has its name, throws
+`InvalidOperationException`. This scenario is tested by
 `VersionInfo_SaveToFile_InvalidPath_ThrowsInvalidOperationException`.
+
+**VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile**: `SaveToFile` into a folder that does not exist creates
+the folder and writes a file that loads back. This scenario is tested by
+`VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile`.

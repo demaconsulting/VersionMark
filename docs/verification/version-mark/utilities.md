@@ -105,3 +105,7 @@ throws `ArgumentNullException`. This scenario is tested by
 **PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException**: A null
 relative path throws `ArgumentNullException`. This scenario is tested by
 `PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException`.
+
+**PathHelpers_CreateParentDirectory_MissingFolders_CreatesFolders**: The Utilities subsystem
+creates every missing folder of an output file path. This scenario is tested by
+`PathHelpers_CreateParentDirectory_MissingFolders_CreatesFolders`.

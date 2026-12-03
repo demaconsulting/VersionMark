@@ -28,6 +28,7 @@ namespace DemaConsulting.VersionMark.Tests.Capture;
 /// <summary>
 ///     Subsystem tests for the Capture subsystem (version capture and persistence pipeline).
 /// </summary>
+[Collection("Sequential")]
 public class CaptureTests
 {
     /// <summary>

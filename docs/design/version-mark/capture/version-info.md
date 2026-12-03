@@ -37,7 +37,8 @@ and diff-friendliness.
 
 **`SaveToFile(string path)`** — Serializes the record to indented JSON using
 `JsonSerializer.Serialize` with `WriteIndented = true` and writes it to `path` using UTF-8
-encoding. Overwrites the file if it already exists.
+encoding. Creates the folder of `path` with `PathHelpers.CreateParentDirectory` when it does not
+exist. Overwrites the file if it already exists.
 
 **`LoadFromFile(string path)` (static)** — Symmetric counterpart to `SaveToFile`. Checks
 file existence, reads the file as UTF-8, deserializes via
@@ -52,11 +53,12 @@ the deserialized `VersionInfo` record.
 | JSON is invalid | `LoadFromFile` | `JsonException` caught, re-thrown as `ArgumentException` |
 | Deserialization returns null | `LoadFromFile` | `ArgumentException` thrown |
 | Other non-`ArgumentException` error | `LoadFromFile` | Wrapped in `ArgumentException` with context |
-| Other non-`InvalidOperationException` error | `SaveToFile` | Wrapped in `InvalidOperationException` with context |
+| Folder cannot be created, or other error | `SaveToFile` | Wrapped in `InvalidOperationException` with context |
 
 #### Dependencies
 
 - `System.Text.Json` (BCL) — JSON serialization and deserialization.
+- `PathHelpers` (Utilities subsystem) — creates the folder of the output file.
 
 #### Callers
 

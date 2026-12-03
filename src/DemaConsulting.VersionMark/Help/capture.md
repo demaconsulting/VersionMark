@@ -56,7 +56,7 @@ as [[#unknown-tool]] shows. When one tool fails, nothing is saved.
 **Output.** The versions are saved as indented JSON with two properties: `JobId`, the value of `--job-id`, and
 `Versions`, which maps each tool name to its version. The default file name is `versionmark-<job-id>.json` in the
 current folder; `--output <file>` chooses another, as [[#output]] shows.
-An existing file is overwritten, and the folder must exist. The console lists the captured versions and ends with
+An existing file is overwritten, and a missing folder is created. The console lists the captured versions and ends with
 `Version information saved to <file>`.
 
 **Jobs.** Give every CI job its own job id, such as the operating system or the build configuration, and upload

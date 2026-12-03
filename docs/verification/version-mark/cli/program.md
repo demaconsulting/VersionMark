@@ -113,3 +113,22 @@ configuration file path. This scenario is tested by
 **Program_Run_WithHelpFlag_IncludesLintInformation**: A `Context` with `--help` calls
 `Program.Run`, which includes lint command information in the usage output. This scenario
 is tested by `Program_Run_WithHelpFlag_IncludesLintInformation`.
+
+**Program_IsExpectedError_UserFacingFailures_ReturnsTrue**: Argument, operation, file-system (including
+`DirectoryNotFoundException`), access, format, invalid-data, and JSON exceptions are classified as expected errors. This
+scenario is tested by `Program_IsExpectedError_UserFacingFailures_ReturnsTrue`.
+
+**Program_IsExpectedError_OtherException_ReturnsFalse**: A `NullReferenceException` is not classified as an expected
+error, so it still takes the unexpected-error path. This scenario is tested by
+`Program_IsExpectedError_OtherException_ReturnsFalse`.
+
+**Program_Main_LogFolderIsFile_PrintsErrorAndReturnsOne**: `Main` with a log folder that cannot be created prints
+`Error: Failed to open log file` and returns 1. This scenario is tested by
+`Program_Main_LogFolderIsFile_PrintsErrorAndReturnsOne`.
+
+**Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne**: `Main` in publish mode with a report folder that
+cannot be created prints an `Error:` line, not `Unexpected error`, and returns 1. This scenario is tested by
+`Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne`.
+
+**Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder**: Publish mode writes the report into a folder that
+did not exist. This scenario is tested by `Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder`.

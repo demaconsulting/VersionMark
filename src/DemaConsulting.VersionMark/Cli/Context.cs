@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.VersionMark.Utilities;
+
 namespace DemaConsulting.VersionMark.Cli;
 
 /// <summary>
@@ -177,10 +179,19 @@ internal sealed class Context : IDisposable
     ///     Opens the log file for writing
     /// </summary>
     /// <param name="logFile">Log file path</param>
+    /// <remarks>
+    ///     The folder of the log file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be opened.
+    /// </exception>
     private void OpenLogFile(string logFile)
     {
         try
         {
+            // Create the folder of the log file when it does not exist
+            PathHelpers.CreateParentDirectory(logFile);
+
             _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };
         }
         // Generic catch is justified here to wrap any file system exception with context.
@@ -197,6 +208,32 @@ internal sealed class Context : IDisposable
     /// </summary>
     private sealed class ArgumentParser
     {
+        /// <summary>
+        ///     Every option name the parser accepts; keep in step with <see cref="ParseArgument"/>.
+        /// </summary>
+        /// <remarks>
+        ///     An option that takes a value must not swallow another option of the tool as that value
+        ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+        ///     Other values that start with <c>-</c> are still accepted.
+        /// </remarks>
+        private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+        {
+            "-v", "--version",
+            "-?", "-h", "--help",
+            "--silent",
+            "--validate",
+            "--lint",
+            "--log",
+            "--results", "--result",
+            "--capture",
+            "--job-id",
+            "--output",
+            "--publish",
+            "--report",
+            "--report-depth",
+            "--depth"
+        };
+
         /// <summary>
         ///     Gets a value indicating whether the version flag was specified.
         /// </summary>
@@ -325,8 +362,7 @@ internal sealed class Context : IDisposable
                     else
                     {
                         throw new ArgumentException(
-                            "The -- separator is only valid in capture or publish mode",
-                            nameof(args));
+                            "The -- separator is only valid in capture or publish mode");
                     }
 
                     break;
@@ -404,7 +440,7 @@ internal sealed class Context : IDisposable
                     _explicitReportDepth = GetRequiredIntArgument(arg, args, index, "a depth value");
                     if (_explicitReportDepth is < 1 or > 6)
                     {
-                        throw new ArgumentException($"{arg} requires an integer value between 1 and 6", nameof(args));
+                        throw new ArgumentException($"{arg} requires an integer value between 1 and 6");
                     }
 
                     return index + 1;
@@ -413,13 +449,14 @@ internal sealed class Context : IDisposable
                     Depth = GetRequiredIntArgument(arg, args, index, "a depth value");
                     if (Depth is < 1 or > 6)
                     {
-                        throw new ArgumentException($"{arg} requires an integer value between 1 and 6", nameof(args));
+                        throw new ArgumentException($"{arg} requires an integer value between 1 and 6");
                     }
 
                     return index + 1;
 
                 default:
-                    throw new ArgumentException($"Unsupported argument '{arg}'", nameof(args));
+                    // No parameter name: Program prints the message, which must not end in "(Parameter 'args')"
+                    throw new ArgumentException($"Unsupported argument '{arg}'");
             }
         }
 
@@ -431,12 +468,15 @@ internal sealed class Context : IDisposable
         /// <param name="index">Current index</param>
         /// <param name="description">Description of what's required</param>
         /// <returns>Argument value</returns>
-        /// <exception cref="ArgumentException">Thrown when the required argument value is missing.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the value is missing or is one of the tool's own option names.
+        /// </exception>
         private static string GetRequiredStringArgument(string arg, string[] args, int index, string description)
         {
-            if (index >= args.Length)
+            // A missing value, or another option of the tool in its place, is a missing value
+            if (index >= args.Length || KnownOptions.Contains(args[index]))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             return args[index];
@@ -476,14 +516,15 @@ internal sealed class Context : IDisposable
         /// <exception cref="ArgumentException">Thrown when the argument value is not a valid integer.</exception>
         private static int GetRequiredIntArgument(string arg, string[] args, int index, string description)
         {
-            if (index >= args.Length)
+            // A missing value, or another option of the tool in its place, is a missing value
+            if (index >= args.Length || KnownOptions.Contains(args[index]))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             if (!int.TryParse(args[index], out var value))
             {
-                throw new ArgumentException($"{arg} requires a valid integer value", nameof(args));
+                throw new ArgumentException($"{arg} requires a valid integer value");
             }
 
             return value;

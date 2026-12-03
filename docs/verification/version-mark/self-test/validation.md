@@ -39,3 +39,15 @@ scenario is tested by `SelfTest_Run_WithResultsXmlFlag_WritesJUnitResultsFile`.
 **SelfTest_Run_WithDepthTwo_WritesHashHashHeader**: Running validation with depth 2 produces
 a `##` heading level in the validation output. This scenario is tested by
 `SelfTest_Run_WithDepthTwo_WritesHashHashHeader`.
+
+**SelfTest_Run_ResultsInMissingFolder_CreatesFolder**: `--results` in a folder that does not exist writes the results
+file after the folder is created, with exit code 0. This scenario is tested by
+`SelfTest_Run_ResultsInMissingFolder_CreatesFolder`.
+
+**SelfTest_Run_ResultsFolderIsFile_ReportsError**: A results folder that cannot be created is reported as
+`Error: Failed to write results file:` with exit code 1. This scenario is tested by
+`SelfTest_Run_ResultsFolderIsFile_ReportsError`.
+
+**SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth**: With a value longer than 50 characters, the header, the
+separator, and every row of the information table have the same width. This scenario is tested by
+`SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth`.

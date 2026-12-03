@@ -24,6 +24,7 @@ graph TD
     SelfTest --> Capture
     SelfTest --> Utilities
     Publishing --> Capture
+    Capture --> Utilities
 ```
 
 | Subsystem | Units | Responsibility |
@@ -101,10 +102,17 @@ The self-validation suite includes the following named tests:
 - *Contract*: Parsed by `Context.Create`; mode flags (`--capture`, `--publish`, `--lint`,
   `--validate`) select the operational mode; `--` separates mode-specific positional
   arguments (tool names for capture, glob patterns for publish).
-- *Constraints*: Unknown flags cause `ArgumentException`. The full flag set is defined in
-  the Cli Subsystem design. Argument errors are found before `--silent` and `--log` take
-  effect, so they are always printed and never logged. The `help` command is accepted as the
-  first argument (see *Help Command*).
+- *Constraints*: Unknown flags cause `ArgumentException`, and so does one of the tool's own
+  option names given as the value of another option (for example `--log --silent`). The full
+  flag set is defined in the Cli Subsystem design. The `help` command is accepted as the first
+  argument (see *Help Command*).
+  *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that
+  is reported through `Context.WriteError`: `--silent` hides it from the console, `--log`
+  records it, and the exit code is 1 either way. An expected failure that escapes to
+  `Program.Main` (an argument, operation, file-system, or bad-data exception) is printed to
+  stderr as `Error: {message}` like an argument error, with exit code 1.
 
 **Help Command**: Built-in help, answered from help cards embedded in the tool assembly.
 
@@ -133,7 +141,8 @@ The self-validation suite includes the following named tests:
 - *Role*: Provider (written by capture mode) and Consumer (read by publish mode).
 - *Contract*: Contains `JobId` (string) and `Versions` (object mapping tool names to version
   strings). Property names match C# property names directly. Default filename is
-  `versionmark-<job-id>.json`; overridden with `--output`.
+  `versionmark-<job-id>.json`; overridden with `--output`. The folder of the file is created when it
+  does not exist.
 - *Constraints*: Written by capture mode; read by publish mode. Overwritten if already exists.
 
 **`<report>.md`**: Markdown version report.
@@ -142,23 +151,28 @@ The self-validation suite includes the following named tests:
 - *Role*: Provider — written by publish mode.
 - *Contract*: Contains a `Tool Versions` section with markdown bullet items. Heading level
   controlled by `--report-depth` (default: value of `--depth`, which defaults to `1`).
-  Conflicting versions across jobs are listed with contributing job IDs in parentheses.
+  Conflicting versions across jobs are listed with contributing job IDs in parentheses. The folder
+  of the file is created when it does not exist.
 - *Constraints*: Requires `--report` flag. Overwritten if the file already exists.
 
 **`<log>.log`**: Optional log file.
 
 - *Type*: File (plain text UTF-8, auto-flush).
 - *Role*: Provider — optionally written when `--log <file>` is specified.
-- *Contract*: Contains the same output as stdout, including error messages.
-- *Constraints*: Created or overwritten when `--log` is specified; absent otherwise.
+- *Contract*: Contains the same output as stdout, including error messages. Its folder is created
+  when it does not exist.
+- *Constraints*: Created or overwritten when `--log` is specified; absent otherwise. A folder that
+  cannot be created, or a file that cannot be opened, is an error with exit code 1.
 
 **`<results>.trx` / `<results>.xml`**: Optional validation results file.
 
 - *Type*: File (TRX XML or JUnit XML UTF-8).
 - *Role*: Provider — optionally written when `--results <file>` is specified in validate mode.
 - *Contract*: `.trx` extension → TRX format (MSTest compatible); `.xml` extension → JUnit
-  XML format. Other extensions produce an error via `context.WriteError`.
-- *Constraints*: Only written when `--validate` is also specified.
+  XML format. Other extensions produce an error via `context.WriteError`. The folder of the file is
+  created when it does not exist.
+- *Constraints*: Only written when `--validate` is also specified. A folder that cannot be created,
+  or a file that cannot be written, is reported through `context.WriteError` with exit code 1.
 
 **Shell environment**: OS command execution for version capture.
 
@@ -182,9 +196,9 @@ The self-validation suite includes the following named tests:
 - *Role*: Provider — VersionMark writes to stderr.
 - *Contract*: Error messages always written in red. When source location is known (e.g. a
   lint issue), the message is prefixed as `filename(line,column): error: description`.
-- *Constraints*: Suppressed when '--silent' is set; callers detect failures via the process exit code.
-  Argument errors are the exception: they are found before `--silent` takes effect and are always
-  printed (see *Command-line arguments*).
+- *Constraints*: Errors reported through the context are suppressed when `--silent` is set; callers
+  detect failures via the process exit code. Argument errors are always printed (see *Error
+  reporting* under *Command-line arguments*).
 
 ## Dependencies
 
@@ -284,3 +298,4 @@ Command-line args
 | Distribution | NuGet global tool (`dotnet tool install -g DemaConsulting.VersionMark`) |
 | No network access | No network calls at runtime; all I/O is local file system and shell |
 | Regex timeout | User-supplied regex patterns have a 1-second evaluation timeout |
+| Output folders | Every output file path goes through `PathHelpers.CreateParentDirectory` before it is written |

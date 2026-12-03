@@ -28,6 +28,7 @@ sections:
             children:
               - VersionMark-Validation-Publish
               - VersionMark-Validation-HeaderDepth
+              - VersionMark-Validation-InformationTable
             tests:
               - SelfTest_Run_WithResultsFlag_WritesResultsFile
               - SelfTest_Run_Publish_GeneratesMarkdownReport

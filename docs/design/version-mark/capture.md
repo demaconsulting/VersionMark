@@ -20,7 +20,8 @@ disk.
 - *Contract*: Serializes the record to indented JSON using UTF-8 encoding and writes it to
   `path`. Non-`InvalidOperationException` errors are caught and re-thrown as
   `InvalidOperationException` with context.
-- *Constraints*: Overwrites the file if it already exists.
+- *Constraints*: Overwrites the file if it already exists. Creates the folder of `path` when it
+  does not exist.
 
 **`VersionInfo.LoadFromFile(string path)`**: Reads and deserializes a JSON file into a
 `VersionInfo` record.
@@ -58,5 +59,5 @@ data transfer object between the capture and publish operational modes:
   artifact discovered by `GlobMatcher`. The resulting records are passed to
   `MarkdownFormatter.Format` for report generation.
 
-The `VersionInfo` record has no dependencies on other VersionMark subsystems; it depends
-only on `System.Text.Json` from the .NET BCL.
+The `VersionInfo` record depends on `System.Text.Json` from the .NET BCL, and on
+`PathHelpers` (Utilities subsystem) to create the folder of the file `SaveToFile` writes.

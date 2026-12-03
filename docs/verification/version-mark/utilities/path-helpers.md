@@ -74,3 +74,18 @@ directory correctly. This scenario is tested by
 **PathHelpers_SafePathCombine_DllInBaseDirectory_FileExists**: A path pointing to
 `DemaConsulting.VersionMark.dll` in the base directory resolves to an existing file. This
 scenario is tested by `PathHelpers_SafePathCombine_DllInBaseDirectory_FileExists`.
+
+**PathHelpers_CreateParentDirectory_MissingFolders_CreatesFolders**: Every missing folder on the path of an output file
+is created, and the file itself is not. This scenario is tested by
+`PathHelpers_CreateParentDirectory_MissingFolders_CreatesFolders`.
+
+**PathHelpers_CreateParentDirectory_BareFileName_DoesNotThrow**: A bare file name, whose folder is the current folder,
+needs no folder and does not throw. This scenario is tested by
+`PathHelpers_CreateParentDirectory_BareFileName_DoesNotThrow`.
+
+**PathHelpers_CreateParentDirectory_BlankPath_ThrowsArgumentException**: A blank path throws `ArgumentException`. This
+scenario is tested by `PathHelpers_CreateParentDirectory_BlankPath_ThrowsArgumentException`.
+
+**PathHelpers_CreateParentDirectory_ParentIsFile_ThrowsIOException**: A folder that cannot be created, because an
+existing file has its name, throws `IOException`. This scenario is tested by
+`PathHelpers_CreateParentDirectory_ParentIsFile_ThrowsIOException`.

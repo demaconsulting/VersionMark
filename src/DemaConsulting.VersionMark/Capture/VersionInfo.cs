@@ -19,6 +19,7 @@
 // SOFTWARE.
 
 using System.Text.Json;
+using DemaConsulting.VersionMark.Utilities;
 
 namespace DemaConsulting.VersionMark.Capture;
 
@@ -41,12 +42,20 @@ public sealed record VersionInfo(string JobId, Dictionary<string, string> Versio
     ///     Saves the VersionInfo to a JSON file.
     /// </summary>
     /// <param name="filePath">Path to the JSON file to write.</param>
-    /// <exception cref="InvalidOperationException">Thrown when the file cannot be written.</exception>
+    /// <remarks>
+    ///     The folder of the file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the file cannot be written.
+    /// </exception>
     public void SaveToFile(string filePath)
     {
         try
         {
             var json = JsonSerializer.Serialize(this, s_jsonOptions);
+
+            // Create the folder of the output file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(filePath);
             File.WriteAllText(filePath, json, System.Text.Encoding.UTF8);
         }
         catch (Exception ex) when (ex is not InvalidOperationException)

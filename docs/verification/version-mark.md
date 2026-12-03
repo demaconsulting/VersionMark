@@ -84,6 +84,20 @@ configuration and capture files; assert at least one command example exists and 
 exit code and output fragments that its card states. This scenario is tested by
 `VersionMark_HelpExamples_AllCommandExamples_GiveStatedResults`.
 
+**VersionMark-ErrorReporting**: Run the compiled tool with `--log --silent` and assert exit code
+1 and `Error: --log requires a filename argument` with no `(Parameter` suffix; run it with a log
+folder that cannot be created and assert exit code 1 and an `Error:` line rather than an
+unexpected error. This scenario is tested by
+`VersionMark_LogFlag_FollowedByOption_ReportsMissingValue` and
+`VersionMark_LogFlag_FolderCannotBeCreated_ReportsError`.
+
+**VersionMark-OutputFolder**: Run self-validation with `--log` and `--results` paths in folders
+that do not exist and assert both files are written; run it with a results folder that cannot be
+created and assert exit code 1 and `Error: Failed to write results file:`. This scenario is
+tested by `VersionMark_OutputFiles_MissingFolder_CreatesFolders`,
+`VersionMark_LogFlag_FolderCannotBeCreated_ReportsError`, and
+`VersionMark_ResultsFlag_FolderCannotBeCreated_ReportsError`.
+
 **VersionMark-MultiPlatform**: Each of the above scenarios (VersionMark-Validate-Full,
 VersionMark-CapturePublishCycle, VersionMark-CLI-ErrorHandling, VersionMark-HelpTopics, and
 VersionMark-HelpExamples) is repeated on

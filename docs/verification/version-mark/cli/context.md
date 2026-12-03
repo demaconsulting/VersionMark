@@ -179,3 +179,24 @@ value throws `ArgumentException`. This scenario is tested by
 **Context_Create_SeparatorOutsideMode_ThrowsArgumentException**: The `--` separator used
 outside capture or publish mode throws `ArgumentException`. This scenario is tested by
 `Context_Create_SeparatorOutsideMode_ThrowsArgumentException`.
+
+**Context_Create_UnknownArgument_MessageHasNoParameterName**: The message of an argument error is exactly the error
+text, with no `(Parameter 'args')` suffix. This scenario is tested by
+`Context_Create_UnknownArgument_MessageHasNoParameterName`.
+
+**Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException**: `--log --silent` is reported as `--log` without its
+value, and no file named `--silent` is created. This scenario is tested by
+`Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException**: `--depth --validate` is reported as `--depth`
+without its value. This scenario is tested by `Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_JobIdFlag_DashValue_SetsJobId**: A value that starts with `-` but is not an option of the tool
+(`-build-1`) is accepted as the job ID. This scenario is tested by `Context_Create_JobIdFlag_DashValue_SetsJobId`.
+
+**Context_Create_LogFlag_MissingFolder_CreatesFolder**: A log file in a folder that does not exist is written after the
+folder is created. This scenario is tested by `Context_Create_LogFlag_MissingFolder_CreatesFolder`.
+
+**Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException**: A log folder that cannot be created, because an
+existing file has its name, throws `InvalidOperationException` ("Failed to open log file"). This scenario is tested by
+`Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException`.

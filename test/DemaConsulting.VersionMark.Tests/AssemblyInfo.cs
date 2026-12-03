@@ -22,3 +22,13 @@ using Xunit.Sdk;
 using Xunit.v3;
 
 [assembly: Parallelization(Mode = ParallelMode.None)]
+
+namespace DemaConsulting.VersionMark.Tests;
+
+/// <summary>
+///     Defines the Sequential test collection: tests that replace Console.Out or Console.Error, set
+///     Environment.ExitCode, or change the current directory or environment variables share process-wide
+///     state, so they never run in parallel with each other.
+/// </summary>
+[CollectionDefinition("Sequential", DisableParallelization = true)]
+public sealed class SequentialCollection;

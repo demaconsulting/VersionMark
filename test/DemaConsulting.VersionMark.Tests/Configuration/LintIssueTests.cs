@@ -26,6 +26,7 @@ namespace DemaConsulting.VersionMark.Tests.Configuration;
 /// <summary>
 ///     Unit tests for the <see cref="LintIssue"/> record and the <see cref="VersionMarkLoadResult"/> record.
 /// </summary>
+[Collection("Sequential")]
 public class LintIssueTests
 {
     /// <summary>

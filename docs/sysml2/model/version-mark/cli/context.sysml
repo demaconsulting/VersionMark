@@ -12,4 +12,7 @@ package VersionMark_Context {
             requirementFiles = ("docs/reqstream/version-mark/cli/context.yaml");
         }
     }
+
+    // Context creates the folder of the log file before opening it.
+    dependency Context to VersionMark_PathHelpers::PathHelpers;
 }
