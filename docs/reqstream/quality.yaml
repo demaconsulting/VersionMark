@@ -183,13 +183,16 @@ sections:
 
       - id: VersionMark-Quality-Linting
         title: >-
-          The repository's YAML, Markdown, and spelling shall be checked on every
-          CI run, with fixable formatting problems repaired automatically.
+          The repository's YAML, Markdown, and spelling shall be linted on every
+          CI run, failing the run on any finding, with fixable YAML and Markdown
+          formatting problems repairable by a local fixer before submission.
         justification: |
           Malformed or inconsistently formatted YAML, Markdown, and misspelled text make the
-          configuration and the compliance documents harder to trust and review. Checking them on
-          every CI run, and repairing fixable formatting problems automatically, keeps them
-          consistent without relying on reviewer attentiveness.
+          configuration and the compliance documents harder to trust and review. Linting them in
+          the CI merge gate (lint.ps1) on every run detects such files and fails the run before
+          they are consumed or published. CI does not modify files; developers run the local
+          fixer (fix.ps1) before submitting a change so formatting problems are repaired and only
+          problems that need a human decision reach the gate.
           This requirement is satisfied by its children: it is a non-atomic (grouping)
           requirement, and verification evidence is carried by each atomic child
           requirement's tests.

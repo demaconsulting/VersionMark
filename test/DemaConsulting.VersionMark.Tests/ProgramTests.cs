@@ -1076,4 +1076,52 @@ tools:
             }
         }
     }
+
+    /// <summary>
+    ///     Test that publish reports a report folder that cannot be created through the context, so
+    ///     --silent hides it from the console, --log records it, and the exit code is 1.
+    /// </summary>
+    [Fact]
+    public void Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext()
+    {
+        // Arrange: a JSON file to publish, a report path whose folder is an existing file, and a log file
+        var currentDir = Directory.GetCurrentDirectory();
+        var tempDir = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        var blocker = PathHelpers.SafePathCombine(tempDir, "blocker");
+        var logFile = PathHelpers.SafePathCombine(tempDir, "publish.log");
+        var originalError = Console.Error;
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            Directory.SetCurrentDirectory(tempDir);
+            File.WriteAllText(blocker, "not a folder");
+            new VersionInfo("job-1", new Dictionary<string, string> { ["dotnet"] = "8.0.0" })
+                .SaveToFile(PathHelpers.SafePathCombine(tempDir, "versionmark-job1.json"));
+            using var errWriter = new StringWriter();
+            Console.SetError(errWriter);
+
+            // Act
+            int exitCode;
+            using (var context = Context.Create(
+                ["--silent", "--log", logFile, "--publish", "--report", Path.Combine(blocker, "versions.md")]))
+            {
+                Program.Run(context);
+                exitCode = context.ExitCode;
+            }
+
+            // Assert: exit code 1, nothing on the console, and the error recorded in the log file
+            Assert.Equal(1, exitCode);
+            Assert.Equal(string.Empty, errWriter.ToString());
+            Assert.Contains("Error: ", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            Console.SetError(originalError);
+            Directory.SetCurrentDirectory(currentDir);
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, true);
+            }
+        }
+    }
 }

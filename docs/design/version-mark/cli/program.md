@@ -54,7 +54,10 @@ the configuration via `VersionMarkConfig.Load`, reports lint issues, calls
 (`--report`), resolves capture files via `GlobMatcher.FindMatchingFiles`, loads each with
 `VersionInfo.LoadFromFile`, generates the report with `MarkdownFormatter.Format`, creates the
 folder of the report file with `PathHelpers.CreateParentDirectory` when it does not exist, and
-writes the report file.
+writes the report file. `RunCapture` and `RunPublish` catch every failure for which
+`IsExpectedError` returns true (including `IOException` and `UnauthorizedAccessException` from
+creating the output folder) and report it with `context.WriteError`, so `--silent` and `--log`
+apply to it and the exit code is 1.
 
 **`RunLint(Context context)` (private static)** — Resolves the configuration file path
 (defaulting to `.versionmark.yaml` when `context.LintFile` is null), calls
@@ -81,9 +84,9 @@ parsed.
 
 | Condition | Behavior |
 | --- | --- |
-| `ArgumentException` or `InvalidOperationException` from any mode | `context.WriteError`; `ExitCode` set to 1 |
+| `IsExpectedError` failure in capture or publish | `context.WriteError`; `ExitCode` set to 1 |
 | `ArgumentException` or `InvalidOperationException` from `Context.Create` | Written to `Console.Error`; exit code `1` |
-| Other `IsExpectedError` failure (blocked report folder) | `Error: {message}` to stderr; exit code `1` |
+| Other `IsExpectedError` failure reaching `Main` | `Error: {message}` to stderr; exit code `1` |
 | Unexpected exception from `Main` | Re-thrown to propagate as unhandled exception |
 | First argument is `help` | `HelpCommand` answers; its exit code is returned without creating a `Context` |
 | `--job-id` missing in capture mode | `context.WriteError`; return |

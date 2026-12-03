@@ -127,8 +127,13 @@ error, so it still takes the unexpected-error path. This scenario is tested by
 `Program_Main_LogFolderIsFile_PrintsErrorAndReturnsOne`.
 
 **Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne**: `Main` in publish mode with a report folder that
-cannot be created prints an `Error:` line, not `Unexpected error`, and returns 1. This scenario is tested by
-`Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne`.
+cannot be created reports an `Error:` line through the context, not `Unexpected error`, and returns 1. This scenario is
+tested by `Program_Main_PublishReportFolderIsFile_PrintsErrorAndReturnsOne`.
 
 **Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder**: Publish mode writes the report into a folder that
 did not exist. This scenario is tested by `Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder`.
+
+**Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext**: Publish mode with
+`--silent`, `--log`, and a report folder that cannot be created sets exit code 1, writes nothing to
+the console, and records the `Error:` line in the log file. This scenario is tested by
+`Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext`.

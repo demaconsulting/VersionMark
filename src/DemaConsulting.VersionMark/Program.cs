@@ -320,8 +320,10 @@ internal static class Program
             context.WriteLine("");
             context.WriteLine($"Version information saved to {outputFile}");
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
+            // Report expected failures (such as an output folder that cannot be created) through the
+            // context, so --silent and --log apply to them like to every other error of the run
             context.WriteError($"Error: {ex.Message}");
         }
     }
@@ -377,8 +379,10 @@ internal static class Program
             context.WriteLine("");
             context.WriteLine($"Report successfully written to {context.ReportFile}");
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
+            // Report expected failures (such as an output folder that cannot be created) through the
+            // context, so --silent and --log apply to them like to every other error of the run
             context.WriteError($"Error: {ex.Message}");
         }
     }

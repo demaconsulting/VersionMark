@@ -7,7 +7,9 @@ Requirements for this OTS item are defined in the LintMark OTS Software Requirem
 
 DemaConsulting.LintMark reports Markdown files that violate the rules configured in `.lintmark.yaml`
 and rewrites fixable problems in place. `lint.ps1` runs it in the CI quality-checks job, so a successful
-pipeline run is evidence that every Markdown file of the repository passed LintMark.
+pipeline run is evidence that every Markdown file of the repository passed LintMark. The fix mode is used only
+by `fix.ps1`, a local developer step that CI does not run; its capability is evidenced by the self-validation
+test `LintMark_FixRewritesToCanonicalForm`.
 
 ### Verification Approach
 
