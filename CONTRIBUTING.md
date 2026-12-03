@@ -275,11 +275,12 @@ builds `src/DemaConsulting.VersionMark` and lints `.versionmark.yaml` with it. I
 publishes versions installs the package built by the same run from its build artifact only (a temporary
 `nuget.config` whose only source is the artifact folder) and runs `--validate` with it before using it:
 
+- The quality-checks job runs first and gates the build: it runs `lint.ps1 -All -Skip versionmark` and captures
+  nothing, since no built package exists yet.
 - The build job packs the tool after its unit tests pass, installs that package, and captures its own versions.
-- The quality-checks job waits for the build job, runs `lint.ps1 -All -Skip versionmark`, and lints
-  `.versionmark.yaml` with the installed package.
 - The integration-test jobs capture their versions after the installed package passes `--validate`.
-- The `build-docs` job captures its versions and publishes the report of every job with the installed package.
+- The `build-docs` job lints `.versionmark.yaml`, captures its versions (including those of the quality-checks
+  tools, from the same tool manifest), and publishes the report of every job with the installed package.
 
 To run the built tool locally:
 

@@ -150,7 +150,7 @@ Full lint compliance is a **pre-PR step**: invoke the lint-fix agent once before
 
 CI runs `lint.ps1 -All -Skip versionmark` which checks: lintmark, textlint, yamllint, dotnet format,
 reqstream, reviewmark, and sysml2tools. The versionmark check (`lint.ps1 -Check versionmark` locally) runs the
-VersionMark built from this repository; CI runs it in the quality-checks job with the package that passed its tests.
+VersionMark built from this repository; CI runs it in the `build-docs` job with the package that passed its tests.
 
 # Efficient Validation (ALL Agents)
 
