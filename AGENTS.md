@@ -66,6 +66,10 @@ yet cover something.
 - **`.yamllint.yaml`** - YAML lint rules (`dotnet yamllint`; see `dotnet yamllint help`)
 - **`.reviewmark.yaml`** - File review definitions and tracking
 - **`nuget.config`** - NuGet package sources (if .NET)
+- **`.versionmark.yaml`** - Tool version capture configuration (linted, captured, and published by the VersionMark
+  built from this repository, never a pinned release). Wherever the shared standards say `dotnet versionmark`, run
+  `dotnet run --project src/DemaConsulting.VersionMark --framework net10.0 -- <args>` instead (for example
+  `... -- --lint`)
 - **`requirements.yaml`** - Root requirements file with includes
 - **`docs/sysml2/`** - SysML2 architecture model; authoritative source for software structure
 - **`fix.ps1`** - Applies the auto-fixers (dotnet format, LintMark, YAML); a fixer run always exits 0.
@@ -144,8 +148,9 @@ Full lint compliance is a **pre-PR step**: invoke the lint-fix agent once before
 
 ## CI Quality Tools
 
-CI runs `lint.ps1 -All` which checks: lintmark, textlint, yamllint, dotnet format,
-reqstream, versionmark, reviewmark, and sysml2tools.
+CI runs `lint.ps1 -All -Skip versionmark` which checks: lintmark, textlint, yamllint, dotnet format,
+reqstream, reviewmark, and sysml2tools. The versionmark check (`lint.ps1 -Check versionmark` locally) runs the
+VersionMark built from this repository; CI runs it in the `build-docs` job with the package that passed its tests.
 
 # Efficient Validation (ALL Agents)
 

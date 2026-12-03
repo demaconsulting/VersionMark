@@ -16,8 +16,13 @@
 #                                             unless project or build configuration files changed
 #   pwsh ./lint.ps1 -Check lintmark,textlint  Only the named checks, in full; with -Changed, only the named
 #                                             checks whose inputs changed
+#   pwsh ./lint.ps1 -All -Skip versionmark    Any scope without the named checks (CI's quality-checks job
+#                                             runs the versionmark check with the package it installs)
 #   Add -DryRun to any scope to print which checks would run without running them.
 #   With no arguments the usage text is printed and the script exits 1 (a scope must be chosen).
+#
+#   The versionmark check builds and runs this repository's own VersionMark tool
+#   (src/DemaConsulting.VersionMark), never an earlier release of it.
 #
 # EXTENSION POINTS:
 #   Search for "[PROJECT-SPECIFIC]" comments to find the designated locations
@@ -47,6 +52,9 @@ param(
     # Run only the named checks (see the usage text for the valid names).
     [string[]]$Check,
 
+    # Leave out the named checks (combines with any scope).
+    [string[]]$Skip,
+
     # Print which checks would run and exit without running them.
     [switch]$DryRun,
 
@@ -67,7 +75,7 @@ $checks = [ordered]@{
     textlint    = @{ Title = 'spelling';         Skip = 'no spell-checked files changed' }
     lintmark    = @{ Title = 'markdown';         Skip = 'no Markdown files changed' }
     reqstream   = @{ Title = 'reqstream';        Skip = 'no requirements files changed' }
-    versionmark = @{ Title = 'versionmark';      Skip = '.versionmark.yaml not changed' }
+    versionmark = @{ Title = 'versionmark';      Skip = '.versionmark.yaml and the tool source not changed' }
     reviewmark  = @{ Title = 'reviewmark';       Skip = 'no reviewed files changed' }
     sysml2tools = @{ Title = 'sysml2tools';      Skip = 'no SysML2 model files changed' }
     format      = @{ Title = 'dotnet format';    Skip = 'no C# or project files changed' }
@@ -85,11 +93,12 @@ function Show-Usage {
             '-Changed'       = 'Only the checks whose inputs changed (since the base, plus uncommitted); they run repository-wide.'
             '-Base <ref>'    = 'Base reference for -Changed (default origin/main, else main).'
             '-Check <names>' = 'Only the named checks, in full; with -Changed, only the named checks whose inputs changed.'
+            '-Skip <names>'  = 'Leave out the named checks; combines with any scope (CI: -All -Skip versionmark).'
             '-DryRun'        = 'Print which checks would run or be skipped, then exit 0 without running anything.'
             '-Help'          = 'Print this text and exit 0.'
         }) `
         -ChecksLabel 'Checks' -Checks @($checks.Keys) `
-        -Examples @('-Changed', '-Check lintmark,textlint', '-Check format -Changed -DryRun', '-All')
+        -Examples @('-Changed', '-Check lintmark,textlint', '-Check format -Changed -DryRun', '-All -Skip versionmark', '-All')
 }
 
 if ($Help) { Show-Usage; exit 0 }
@@ -110,6 +119,14 @@ $wanted = @($checks.Keys)
 if ($Check) {
     $wanted = Resolve-NameList -Names $Check -Valid @($checks.Keys) -Label 'check'
     if ($null -eq $wanted) { exit 1 }
+}
+
+# [PROJECT-SPECIFIC] -Skip leaves the named checks out of any scope
+$skipped = @()
+if ($Skip) {
+    $skipped = Resolve-NameList -Names $Skip -Valid @($checks.Keys) -Label 'check'
+    if ($null -eq $skipped) { exit 1 }
+    $wanted = @($wanted | Where-Object { $_ -notin $skipped })
 }
 
 # ==============================================================================
@@ -144,8 +161,10 @@ if ($Changed) {
         # ReqStream: the requirements tree
         $inputsChanged.reqstream = $toolManifest -or (Test-AnyMatch $files '^requirements\.yaml$|^docs/reqstream/')
 
-        # VersionMark: its definition file
-        $inputsChanged.versionmark = $toolManifest -or (Test-AnyMatch $files '^\.versionmark\.yaml$')
+        # VersionMark: its definition file, and the tool's own source and build configuration (the check builds and
+        # runs the VersionMark of this repository, whose project has no project references)
+        $inputsChanged.versionmark = Test-AnyMatch $files ('^\.versionmark\.yaml$' +
+            '|^src/DemaConsulting\.VersionMark/|^global\.json$|^\.editorconfig$|^nuget\.config$|(^|/)Directory\.(Build|Packages)\.(props|targets)$')
 
         # ReviewMark: its definition and the files its 'needs-review' patterns track
         $inputsChanged.reviewmark = $toolManifest -or (Test-AnyMatch $files "^\.reviewmark\.yaml$|$(Get-ReviewMarkPattern)")
@@ -174,7 +193,8 @@ $run = @{}
 $skipReason = @{}
 foreach ($name in $checks.Keys) {
     $run[$name] = ($name -in $wanted) -and $inputsChanged[$name]
-    if ($name -notin $wanted) { $skipReason[$name] = 'not selected by -Check' }
+    if ($name -in $skipped) { $skipReason[$name] = 'skipped by -Skip' }
+    elseif ($name -notin $wanted) { $skipReason[$name] = 'not selected by -Check' }
     else { $skipReason[$name] = $checks[$name].Skip }
 }
 if (-not $run.format) { $formatInclude = @() }
@@ -201,9 +221,10 @@ if ($DryRun) {
 $lintError = $false
 
 # --- DOTNET TOOLS RESTORE ---
-# Restores the local dotnet tools; required by YamlLint, TextLint, LintMark, and the compliance tools.
+# Restores the local dotnet tools; required by YamlLint, TextLint, LintMark, and the compliance tools
+# (except VersionMark, which is built from this repository).
 $skipDotnetTools = $true
-if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.reqstream -or $run.versionmark -or $run.reviewmark -or $run.sysml2tools) {
+if ($run.yamllint -or $run.textlint -or $run.lintmark -or $run.reqstream -or $run.reviewmark -or $run.sysml2tools) {
     $skipDotnetTools = $false
     dotnet tool restore > $null
     if ($LASTEXITCODE -ne 0) { $lintError = $true; $skipDotnetTools = $true }
@@ -259,10 +280,18 @@ if ($run.reqstream) {
     Write-Skipped 'reqstream'
 }
 
+# Builds this repository's own VersionMark tool from source (self-hosting) and lints .versionmark.yaml with it.
+# The tool is built once (Release, net10.0) and run from its build output.
 if ($run.versionmark) {
     Write-Host "Linting: versionmark..."
-    if (-not $skipDotnetTools) {
-        dotnet versionmark --lint
+    $versionMarkProject = 'src/DemaConsulting.VersionMark'
+    $buildOutput = dotnet build $versionMarkProject -c Release -f net10.0 --nologo -v quiet 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $buildOutput | ForEach-Object { Write-Host $_ }
+        Write-Host "Error: the VersionMark tool could not be built."
+        $lintError = $true
+    } else {
+        dotnet run --project $versionMarkProject -c Release -f net10.0 --no-build -- --lint
         if ($LASTEXITCODE -ne 0) { $lintError = $true }
     }
 } else {
