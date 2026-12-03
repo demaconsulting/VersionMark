@@ -51,11 +51,13 @@ sections:
         children:
           - VersionMark-OTS-SarifMark
           - VersionMark-OTS-SonarMark
+          - VersionMark-OTS-SonarScanner-Analysis
         tests:
           - SarifMark_SarifReading
           - SarifMark_MarkdownReportGeneration
           - SonarMark_QualityGateRetrieval
           - SonarMark_IssuesRetrieval
+          - SonarScanner_AnalysisSubmitted
 
       - id: VersionMark-Quality-PeerReview
         title: >-
@@ -99,6 +101,8 @@ sections:
           - VersionMark-OTS-Pandoc
           - VersionMark-OTS-WeasyPrint
           - VersionMark-OTS-FileAssert
+          - VersionMark-OTS-CanvasNet-PandocFilter
+          - VersionMark-OTS-CanvasNet-Render
         tests:
           - Pandoc_BuildNotesHtml
           - Pandoc_CodeQualityHtml
@@ -106,6 +110,8 @@ sections:
           - WeasyPrint_CodeQualityPdf
           - FileAssert_VersionDisplay
           - FileAssert_HelpDisplay
+          - CanvasNetTool_PandocFilter
+          - CanvasNetTool_RenderPng
 
       - id: VersionMark-Quality-TestInfrastructure
         title: >-
@@ -174,3 +180,29 @@ sections:
         tests:
           - SysML2Tools_LintSelfTest
           - SysML2Tools_RenderSvgSelfTest
+
+      - id: VersionMark-Quality-Linting
+        title: >-
+          The repository's YAML, Markdown, and spelling shall be checked on every
+          CI run, with fixable formatting problems repaired automatically.
+        justification: |
+          Malformed or inconsistently formatted YAML, Markdown, and misspelled text make the
+          configuration and the compliance documents harder to trust and review. Checking them on
+          every CI run, and repairing fixable formatting problems automatically, keeps them
+          consistent without relying on reviewer attentiveness.
+          This requirement is satisfied by its children: it is a non-atomic (grouping)
+          requirement, and verification evidence is carried by each atomic child
+          requirement's tests.
+        tags: [quality]
+        children:
+          - VersionMark-OTS-YamlLint-Lint
+          - VersionMark-OTS-YamlLint-Fix
+          - VersionMark-OTS-LintMark-Lint
+          - VersionMark-OTS-LintMark-Fix
+          - VersionMark-OTS-TextLint-SpellCheck
+        tests:
+          - YamlLintTool_LintDetectsProblems
+          - YamlLintTool_FixRepairsProblems
+          - LintMark_ViolationsReported
+          - LintMark_FixRewritesToCanonicalForm
+          - TextLintTool_CheckMisspelling
