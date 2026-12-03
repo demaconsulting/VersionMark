@@ -44,12 +44,6 @@
         "buildmark"
       ]
     },
-    "demaconsulting.versionmark": {
-      "version": "2.0.0-beta.2",
-      "commands": [
-        "versionmark"
-      ]
-    },
     "demaconsulting.reviewmark": {
       "version": "2.0.0-beta.2",
       "commands": [
