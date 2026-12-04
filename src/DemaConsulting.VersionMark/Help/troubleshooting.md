@@ -42,42 +42,39 @@ examples:
     exit: 2
     expect: "Unknown help card 'no-such-topic'"
 ---
-**Exit codes.**
+Read the exit code first, then find the message you see below and apply the fix after it.
 
-| Code | Meaning |
-| --- | --- |
-| 0 | Success, also for a lint run with warnings only. |
-| 1 | An error, a lint error, or a failed self-test. |
-| 2 | A wrong `help` argument or an unknown help topic. |
+- 0: Success, also for a lint run with warnings only.
+- 1: An error, a lint error, or a failed self-test.
+- 2: A wrong help argument or an unknown help topic.
+
+## Messages
+
+- `--job-id is required for capture mode`: Add --job-id ID ([[capture]]).
+- `Configuration file not found`: --capture reads .versionmark.yaml in the current folder. Run the tool there.
+- `Failed to parse YAML file`: The file is not valid YAML. The message gives the line and column.
+- `must contain a named 'version' capture group`: Add `(?<version>...)` to the expression ([[configuration]]).
+- `Tool 'NAME' not found in configuration`: A name after -- is not a key under tools.
+- `Failed to run command`: The command exited with an error or could not start. Run it by hand in the same folder;
+  the message shows its error output.
+- `Failed to extract version`: The expression does not match the output of the command. Run the command by hand and
+  compare.
+- `No default command specified`: The tool has only commands for other operating systems. Add `command`.
+- `No default regex specified`: The tool has only expressions for other operating systems. Add `regex`.
+- `--report is required for publish mode`: Add --report FILE ([[publish]]).
+- `No JSON files found matching patterns`: No capture file is in the current folder, or the patterns are wrong.
+- `Failed to parse JSON file`: A capture file is not valid JSON. Capture it again.
+- `Failed to open log file`: The folder of --log cannot be created (a file has its name) or the file is locked.
+- `Unsupported argument`: A misspelled option, a stray value, or a help command that is not the first
+  argument. Check the spelling against [[command-line]] (example: [[#unknown-option]]).
+- `The -- separator is only valid in capture or publish mode`: Put --capture or --publish before -- (example:
+  [[#separator]]).
+- `Unknown help card`: The topic does not exist. The message lists the topics (example: [[#unknown-topic]]).
 
 A line `Unexpected error: ...` means a defect in the tool; please report it.
 
-Errors are printed to standard error and set the exit code. Errors found during a run, such as a failed command,
-are hidden by `--silent` and kept in the `--log` file. Errors in the arguments, and a log file that cannot be
-opened, are found before the run starts: they are always printed and never reach the log file.
-The command that [[#silent-error]] prints shows one despite `--silent`.
+## Silent runs and the log file
 
-**Common messages.**
-
-- `--job-id is required for capture mode`: add `--job-id <id>`; see [[capture]].
-- `Configuration file not found`: `--capture` reads `.versionmark.yaml` in the current folder. Run the tool there.
-- `Failed to parse YAML file`: the file is not valid YAML. The message gives the line and column.
-- `must contain a named 'version' capture group`: add `(?<version>...)` to the expression;
-  see [[configuration]].
-- `Tool '<name>' not found in configuration`: a name after `--` is not a key under `tools`.
-- `Failed to run command`: the command exited with an error or could not start. Run it by hand in the same
-  folder; the message shows its error output.
-- `Failed to extract version`: the expression does not match the output of the command. Run the command by hand
-  and compare.
-- `No default command specified`: the tool has only commands for other operating systems. Add `command`.
-- `No default regex specified`: the tool has only expressions for other operating systems. Add `regex`.
-- `--report is required for publish mode`: add `--report <file>`; see [[publish]].
-- `No JSON files found matching patterns`: no capture file is in the current folder, or the patterns are wrong.
-- `Failed to parse JSON file`: a capture file is not valid JSON. Capture it again.
-- `Failed to open log file`: the folder of `--log` cannot be created (a file has its name) or the file is locked.
-- `Unsupported argument`: check the spelling against [[command-line]]. `help` must come first.
-  The command that [[#unknown-option]] prints shows the error.
-- `The -- separator is only valid in capture or publish mode`: put `--capture` or `--publish` before `--`, as
-  the command that [[#separator]] prints shows.
-- `Unknown help card`: the topic does not exist. The message lists the topics.
-  The command that [[#unknown-topic]] prints shows the error.
+Errors are printed to standard error and set the exit code. Errors found during a run, such as a failed command, are
+hidden by --silent and kept in the --log file. Errors in the arguments, and a log file that cannot be opened, are
+found before the run starts: they are always printed and never reach the log file (example: [[#silent-error]]).

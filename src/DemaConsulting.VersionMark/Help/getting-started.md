@@ -37,7 +37,7 @@ examples:
   - name: lint
     kind: command
     language: shell
-    description: Check .versionmark.yaml in the current folder. Prints nothing when it is valid.
+    description: Check .versionmark.yaml in the current folder. Prints nothing when it has no issues.
     content: '{{tool}} --lint'
   - name: capture
     kind: command
@@ -58,39 +58,56 @@ examples:
     content: '{{tool}} help capture'
     expect: '--job-id'
 ---
-{{tool}} {{version}} is a .NET tool.
-It records which versions of the build tools each CI job used, and turns the records of all jobs into one Markdown
-report for the build notes.
+{{tool}} records which versions of the build tools each CI job used, and turns the records of all jobs into one
+Markdown report for the build notes.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. In CI, set it
-   up first when the runner has an older .NET, for example with
-   `actions/setup-dotnet` and `dotnet-version: 10.x`.
-   For a repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In CI, run `dotnet tool restore` first, then run the
-   tool as `dotnet {{tool}}`, as in the commands that
-   [[#run-in-ci]] prints. For one machine, install it globally and
-   run it as `{{tool}}`:
+1. Install it in your repository as a local tool (needs the .NET 10 SDK or later). A local tool runs as
+   `dotnet {{tool}}`, as in every command below:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.VersionMark
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.VersionMark
    ```
 
-2. **Check it.** The command that [[#version]] prints shows the version.
-   `{{tool}} --validate` runs the built-in self-tests; see [[self-validation]].
-3. **Configure it.** Write `.versionmark.yaml` in the folder the tool runs in. It lists each tool with the
-   command that prints its version and a regular expression that finds the version;
-   see [[configuration]].
-   The command that [[#lint]] prints checks the file,
-   and prints nothing when the file is valid.
-4. **Capture.** In each CI job, the command that [[#capture]] prints
-   runs the commands and saves the versions to a JSON file named after the job id;
-   see [[capture]].
-5. **Publish.** Collect the JSON files of all jobs in one folder.
-   The command that [[#publish]] prints combines them into one report;
-   see [[publish]].
+2. Write .versionmark.yaml in the folder the tool runs in. It lists each tool with the command that prints its
+   version and a regular expression that finds the version (more in [[configuration]]). Check it; a file without
+   issues prints nothing and exits 0:
 
-Print any help topic with `{{tool}} help <topic>`,
-as in the command that [[#topic]] prints.
-Add `--search <words>` to find a topic, and `--json` to get any help answer as JSON.
+   ```shell
+   dotnet {{tool}} --lint
+   ```
+
+3. In each CI job, capture the versions under a job id. This one saves them to versionmark-build.json (more in
+   [[capture]]):
+
+   ```shell
+   dotnet {{tool}} --capture --job-id build
+   ```
+
+4. Collect the capture files of all jobs in one folder and combine them into one report (more in [[publish]]):
+
+   ```shell
+   dotnet {{tool}} --publish --report versions.md
+   ```
+
+5. To show that the installed tool works on the build machine, run `dotnet {{tool}} --validate`
+   ([[self-validation]]).
+
+The other topics write commands as `{{tool}} ...`, the global form; with a local tool, start them with
+`dotnet {{tool}}`. Print a topic with `{{tool}} help TOPIC`, find one with `{{tool}} help --search WORDS`, and add
+--json to get any help answer as JSON.
+
+## Install details
+
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already exists, and commit that file. In CI, set up
+.NET 10 first when the runner has an older one (for example actions/setup-dotnet with `dotnet-version: 10.x`), then
+restore the tools and run them with the `dotnet` prefix:
+
+```shell
+dotnet tool restore
+dotnet {{tool}} --capture --job-id build
+```
+
+For one machine, install it globally with `dotnet tool install -g DemaConsulting.VersionMark` and run it as {{tool}},
+without the `dotnet` prefix. A global {{tool}} and a local one can be different versions.
+This help describes {{tool}} {{version}}.

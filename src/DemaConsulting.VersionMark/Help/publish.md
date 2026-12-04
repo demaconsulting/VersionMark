@@ -44,26 +44,48 @@ examples:
     exit: 1
     expect: 'No JSON files found matching patterns: none-*.json'
 ---
-`--publish` reads the capture files that `--capture` wrote (see [[capture]])
-and writes one Markdown report to the file of `--report`, which is required,
-as [[#no-report]] shows.
-The examples read `versionmark-linux.json` and `versionmark-windows.json`, the captures of two jobs named `linux`
-and `windows`.
+--publish reads the capture files that --capture wrote ([[capture]]) and writes one Markdown report to the --report
+file, which is required (example: [[#no-report]]). Without patterns it reads every `versionmark-*.json` file in the
+current folder:
 
-**Inputs.** Without patterns the tool reads every `versionmark-*.json` file in the current folder,
-as [[#publish]] shows. Patterns after `--` choose other files,
-as [[#patterns]] shows.
+```shell
+{{tool}} --publish --report versions.md
+```
+
+The examples read versionmark-linux.json and versionmark-windows.json, the captures of two jobs named linux and
+windows.
+
+## Choose the files
+
+Patterns after -- choose other files:
+
+```shell
+{{tool}} --publish --report versions.md -- "versionmark-linux.json" "versionmark-windows.json"
+```
+
 Patterns are relative to the current folder unless absolute, and support `*` within a folder and `**` for any
-folders. A file that matches two patterns is read once. Quote patterns so that the shell does not expand them.
-No matching file is an error, as [[#no-files]] shows.
+folders. A file that matches two patterns is read once. Quote patterns so that the shell does not expand them. No
+matching file is an error (example: [[#no-files]]).
 
-**Report.** The report has a heading `Tool Versions` and one bullet per tool, sorted by name. When every job
-captured the same version, the bullet shows only the version, such as `- **dotnet**: 10.0.100`. Otherwise there is
-one bullet per version, with the jobs that captured it: `- **git**: 2.43.0 (linux)` and
-`- **git**: 2.47.1 (windows)`. A tool that a job did not capture is simply not listed for that job.
+## The report
 
-**Depth.** `--report-depth` sets the level of the heading, 1 to 6, so the report can be included in a larger
-document, as [[#depth]] shows.
-Its default is the value of `--depth`, which is 1 when not given.
+The report has the heading Tool Versions and one bullet per tool, sorted by name. When every job captured the same
+version, the bullet shows only the version. Otherwise there is one bullet per version, with the jobs that captured
+it. A tool that a job did not capture is simply not listed for that job. The report of the two example jobs:
+
+```markdown
+# Tool Versions
+
+- **dotnet**: 10.0.100
+- **git**: 2.43.0 (linux)
+- **git**: 2.47.1 (windows)
+- **os**: 10.0.26100 (windows)
+- **os**: 6.8.0 (linux)
+```
 
 The report file is overwritten, and a missing folder is created.
+
+## Heading level
+
+--report-depth N sets the level of the heading, 1 to 6, so the report can be included in a larger document
+(example: [[#depth]]). Its default is the value of --depth, which is 1 when not given.

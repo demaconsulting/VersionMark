@@ -39,20 +39,27 @@ examples:
     exit: 1
     expect: 'Unsupported results file format'
 ---
-`--validate` runs a short set of tests of the tool itself in a temporary folder, with configuration and capture
-files it writes there, so a regulated project can show that the installed version works on its build machine.
-The capture test runs `dotnet --version`, so `dotnet` must be on the path.
+--validate runs a short set of tests of the tool itself in a temporary folder, so a regulated project can show that
+the installed version works on its build machine. Add --results to record the outcome:
 
-**Report.** The output is Markdown. It starts with a heading and a table of the tool version, machine name,
-operating system, .NET runtime, and time stamp. Each test prints one line ending in `PASSED` or `FAILED` with the
-reason, and the report ends with `Total Tests`, `Passed`, and `Failed` lines. The exit code is 0 only when every
-test passes. `--depth` sets the level of the heading, as [[#depth]] shows.
+```shell
+{{tool}} --validate
+{{tool}} --validate --results validation.trx
+```
 
-**Results files.** `--results <file>` also writes the outcome; the extension chooses the format. `.trx` writes a
-Visual Studio TRX file and `.xml` writes JUnit XML, both readable by CI test-report tasks. A missing folder of
-the file is created. Any other extension is an error after the tests ran,
-as [[#bad-extension]] shows.
+The output is Markdown: a heading, a table of the tool version, machine name, operating system, .NET runtime, and
+time stamp, one line per test that ends in `PASSED`, or in `FAILED` and the reason, and then `Total Tests`, `Passed`,
+and `Failed` lines. The exit code is 0 only when every test passes. --depth N sets the level of the heading (example:
+[[#depth]]). The capture test runs `dotnet --version`, so dotnet must be on the path.
 
-**Evidence.** The tests have stable names, `VersionMark_CapturesVersions`, `VersionMark_GeneratesMarkdownReport`,
-`VersionMark_LintPassesForValidConfig`, and `VersionMark_LintReportsErrorsForInvalidConfig`, so a requirements file
-can list them as the tests that prove the tool works in its environment.
+## Results file
+
+The extension of --results FILE chooses the format: .trx writes a Visual Studio TRX file and .xml writes JUnit XML,
+both readable by CI test-report tasks. A missing folder of the file is created. Any other extension is an error
+after the tests ran (example: [[#bad-extension]]).
+
+## Evidence
+
+The tests have stable names, VersionMark_CapturesVersions, VersionMark_GeneratesMarkdownReport,
+VersionMark_LintPassesForValidConfig, and VersionMark_LintReportsErrorsForInvalidConfig, so a requirements file can
+list them as the tests that prove the tool works in its environment.
