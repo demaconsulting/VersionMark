@@ -126,5 +126,6 @@ sections:
               - VersionMark-HelpCommand-HelpVerb
               - VersionMark-HelpCommand-ValidCards
               - VersionMark-HelpCommand-LineWidth
+              - VersionMark-HelpCommand-TerminalWidth
             tests:
               - Cli_HelpCommand_TopicRequested_PrintsTopic

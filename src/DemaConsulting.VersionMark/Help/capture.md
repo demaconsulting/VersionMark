@@ -68,18 +68,8 @@ A name that the file does not list is an error (example: [[#unknown-tool]]). Whe
 
 The default file is versionmark-ID.json in the current folder, where ID is the value of --job-id; --output FILE
 chooses another (example: [[#output]]). An existing file is overwritten, and a missing folder is created. The file
-is indented JSON with two properties: JobId, the value of --job-id, and Versions, which maps each tool name to its
-version:
-
-```json
-{
-  "JobId": "build",
-  "Versions": {
-    "dotnet": "10.0.100",
-    "git": "2.43.0"
-  }
-}
-```
+is indented JSON with two properties: `JobId`, the value of --job-id, and `Versions`, an object that maps each
+tool name to its version string, such as `"dotnet": "10.0.100"`.
 
 ## Jobs
 

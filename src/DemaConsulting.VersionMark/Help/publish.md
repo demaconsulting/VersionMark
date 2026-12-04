@@ -70,18 +70,9 @@ matching file is an error (example: [[#no-files]]).
 ## The report
 
 The report has the heading Tool Versions and one bullet per tool, sorted by name. When every job captured the same
-version, the bullet shows only the version. Otherwise there is one bullet per version, with the jobs that captured
-it. A tool that a job did not capture is simply not listed for that job. The report of the two example jobs:
-
-```markdown
-# Tool Versions
-
-- **dotnet**: 10.0.100
-- **git**: 2.43.0 (linux)
-- **git**: 2.47.1 (windows)
-- **os**: 10.0.26100 (windows)
-- **os**: 6.8.0 (linux)
-```
+version, the bullet shows only the version, such as `- **dotnet**: 10.0.100` for the two example jobs. Otherwise
+there is one bullet per version, followed by the jobs that captured it, such as `- **git**: 2.43.0 (linux)` and
+`- **git**: 2.47.1 (windows)`. A tool that a job did not capture is simply not listed for that job.
 
 The report file is overwritten, and a missing folder is created.
 
