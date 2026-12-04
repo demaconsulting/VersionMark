@@ -44,25 +44,39 @@ examples:
     exit: 1
     expect: "Error: Tool 'node' not found in configuration"
 ---
-`--capture` reads `.versionmark.yaml` in the current folder (see [[configuration]]),
-runs the command of each tool, and finds its version with the regular expression. Issues in the file are printed
-first, and errors stop the capture.
-The command that [[#all]] prints captures every tool.
+--capture runs the command of each tool in .versionmark.yaml in the current folder ([[configuration]]), finds its
+version with the regular expression, and saves the versions of one CI job as JSON:
 
-**Tools.** Tool names after `--` limit the capture to those tools,
-as [[#some]] shows. A name that the file does not list is an error,
-as [[#unknown-tool]] shows. When one tool fails, nothing is saved.
+```shell
+{{tool}} --capture --job-id build
+```
 
-**Output.** The versions are saved as indented JSON with two properties: `JobId`, the value of `--job-id`, and
-`Versions`, which maps each tool name to its version. The default file name is `versionmark-<job-id>.json` in the
-current folder; `--output <file>` chooses another, as [[#output]] shows.
-An existing file is overwritten, and a missing folder is created. The console lists the captured versions and ends with
-`Version information saved to <file>`.
+The console lists the captured versions and ends with `Version information saved to versionmark-build.json`.
+--job-id is required (example: [[#no-job-id]]).
 
-**Jobs.** Give every CI job its own job id, such as the operating system or the build configuration, and upload
-the capture file as a build artifact. A later job downloads all of them and publishes the report;
-see [[publish]].
+## Choose the tools
 
-**Errors.** `--job-id` is required, as [[#no-job-id]] shows.
-A command that fails, or output that the expression does not match, stops the capture with an error;
-see [[troubleshooting]].
+Tool names after -- limit the capture to those tools:
+
+```shell
+{{tool}} --capture --job-id build -- dotnet git
+```
+
+A name that the file does not list is an error (example: [[#unknown-tool]]). When one tool fails, nothing is saved.
+
+## Output file
+
+The default file is versionmark-ID.json in the current folder, where ID is the value of --job-id; --output FILE
+chooses another (example: [[#output]]). An existing file is overwritten, and a missing folder is created. The file
+is indented JSON with two properties: `JobId`, the value of --job-id, and `Versions`, an object that maps each
+tool name to its version string, such as `"dotnet": "10.0.100"`.
+
+## Jobs
+
+Give every CI job its own job id, such as the operating system or the build configuration, and upload the capture
+file as a build artifact. A later job downloads all of them and publishes the report ([[publish]]).
+
+## Errors
+
+Issues in the configuration file are printed first, and errors stop the capture. A command that fails, or output
+that the expression does not match, stops the capture with an error ([[troubleshooting]]).

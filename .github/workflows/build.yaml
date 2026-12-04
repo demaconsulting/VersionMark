@@ -154,15 +154,17 @@ jobs:
           --configuration Release
           --property:Version="$VERSION"
 
+      # Runs on pwsh, not bash: Git Bash on Windows enables SeBackupPrivilege, which the test
+      # process inherits, so ACL-based tests no longer see the access they deny.
       - name: Test
         env:
           VERSION: ${{ inputs.version }}
-        shell: bash
+        shell: pwsh
         run: >
           dotnet test
           --no-build
           --configuration Release
-          --property:Version="$VERSION"
+          --property:Version=$env:VERSION
           --coverlet
           --coverlet-output-format opencover
           --report-trx
