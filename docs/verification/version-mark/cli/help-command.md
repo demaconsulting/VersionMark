@@ -23,7 +23,8 @@ test scenario (IEC 62304 §5.5.2).
 #### Test Scenarios
 
 **HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero**: Call `TryRun` with `["help"]`;
-assert it answers with exit code 0 and the output lists the command of every root topic.
+assert it answers with exit code 0, and the output has the `Help topics (versionmark help <topic>):`
+header followed by an `id  description` row for every root topic.
 This scenario is tested by `HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero`.
 
 **HelpCommand_CreateOptions_ShippedCatalog_PassesValidation**: Validate the catalog configuration
