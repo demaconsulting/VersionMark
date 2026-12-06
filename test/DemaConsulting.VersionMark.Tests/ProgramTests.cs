@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using DemaConsulting.VersionMark.Capture;
 using DemaConsulting.VersionMark.Cli;
 using DemaConsulting.VersionMark.Utilities;
@@ -110,10 +111,18 @@ public class ProgramTests
             // Assert: the topic index is printed without the banner, and the exit code is success
             var output = outWriter.ToString();
             Assert.Equal(0, result);
-            Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
+            var header = $"Help topics ({HelpCommand.ToolName} help <topic>):";
+            var start = output.IndexOf(header, StringComparison.Ordinal);
+            Assert.True(start >= 0, "The topic index header is missing");
+
+            // The index section runs from the header to the next blank line; card text and links
+            // elsewhere in the output also contain the ids, so only this section is searched
+            var index = Regex.Split(output[start..], @"\r?\n[ \t]*\r?\n")[0];
             foreach (var topic in HelpCommand.RootCardIds)
             {
-                Assert.Contains($"{topic}  ", output);
+                Assert.True(
+                    Regex.IsMatch(index, $"(?m)^[ \\t]*{Regex.Escape(topic)}[ \\t]{{2,}}\\S"),
+                    $"No 'id  description' row for topic '{topic}'");
             }
 
             Assert.DoesNotContain("Copyright", output);
