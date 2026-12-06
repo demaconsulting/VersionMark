@@ -40,7 +40,8 @@ line, ends with the pointer to the help command, and exits with code 0. This sce
 tested by `Program_Run_WithHelpFlag_DisplaysUsageInformation`.
 
 **Program_Main_HelpVerb_PrintsHelpIndex**: `Program.Main` is invoked with `help`, which is not
-an option; it exits with code 0, the output contains the help topic index, and no banner is
+an option; it exits with code 0, the output has the `Help topics (versionmark help <topic>):` header
+and an `id  description` row for every topic, and no banner is
 printed, confirming the help command is answered before the options are parsed. This scenario
 is tested by `Program_Main_HelpVerb_PrintsHelpIndex`.
 

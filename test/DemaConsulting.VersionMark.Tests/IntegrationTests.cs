@@ -883,11 +883,12 @@ tools:
             _dllPath,
             "help");
 
-        // Assert: every topic is listed with its command, without the banner
+        // Assert: the topic header and every topic's "id  description" row are printed, without the banner
         Assert.Equal(0, exitCode);
+        Assert.Contains($"Help topics ({HelpCommand.ToolName} help <topic>):", output);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains(topic, output);
+            Assert.Contains($"{topic}  ", output);
         }
 
         Assert.DoesNotContain("Copyright", output);

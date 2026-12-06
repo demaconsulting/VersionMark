@@ -73,7 +73,8 @@ assembled-system level. This scenario is tested by
 `IntegrationTest_LintFlag_MissingConfig_ReturnsError`.
 
 **VersionMark-HelpTopics**: Invoke the tool with `help` as the sole argument; assert exit code
-is 0, the output lists every topic with its command, and no banner is printed. Invoke it with
+is 0, the output has the `Help topics (versionmark help <topic>):` header followed by an `id  description` row
+for every topic, and no banner is printed. Invoke it with
 `help no-such-topic`; assert exit code is 2 and the output names the topic. This scenario is
 tested by `VersionMark_HelpTopics_HelpVerb_ListsTopics` and
 `VersionMark_HelpTopics_UnknownTopic_ReturnsUsageError`.
