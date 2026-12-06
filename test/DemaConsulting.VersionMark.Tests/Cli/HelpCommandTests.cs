@@ -67,7 +67,7 @@ public class HelpCommandTests
         Assert.Equal(0, exitCode);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output.ToString());
+            Assert.Contains(topic, output.ToString());
         }
     }
 

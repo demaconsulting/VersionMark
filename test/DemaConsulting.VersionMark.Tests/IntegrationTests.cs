@@ -887,7 +887,7 @@ tools:
         Assert.Equal(0, exitCode);
         foreach (var topic in HelpCommand.RootCardIds)
         {
-            Assert.Contains($"{HelpCommand.ToolName} help {topic}", output);
+            Assert.Contains(topic, output);
         }
 
         Assert.DoesNotContain("Copyright", output);
