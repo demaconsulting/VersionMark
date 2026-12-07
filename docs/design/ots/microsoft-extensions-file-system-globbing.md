@@ -13,7 +13,7 @@ pipeline authors.
 ### Features Used
 
 | Feature | Usage in VersionMark |
-| --- | --- |
+| ---------------------- | -------------------------------------------------------------------- |
 | `Matcher` | Accumulate one or more patterns and execute the match |
 | `Matcher.AddInclude` | Register each glob pattern supplied by the caller |
 | `Matcher.Execute` | Run the match against a `DirectoryInfoWrapper` rooted at a base path |

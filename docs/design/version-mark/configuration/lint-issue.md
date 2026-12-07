@@ -15,7 +15,7 @@ found).
 **`LintSeverity` enumeration**
 
 | Value | Meaning |
-| --- | --- |
+| ----------- | ---------------------------------------------------------------------------- |
 | `Warning` | Non-fatal advisory message; loading continues. |
 | `Error` | Fatal validation failure that prevents the configuration from being used. |
 
@@ -36,7 +36,7 @@ where `{severity}` is lowercase (`warning` or `error`), producing output in the 
 **`VersionMarkLoadResult` record**
 
 | Property | Type | Description |
-| --- | --- | --- |
+| ---------- | --------------------------- | ------------------------------------------------------------------------- |
 | `Config` | `VersionMarkConfig?` | Loaded configuration; `null` when any error-level issues were found. |
 | `Issues` | `IReadOnlyList<LintIssue>` | All validation issues; may contain warnings even when `Config` is non-null. |
 

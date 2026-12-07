@@ -28,7 +28,7 @@ graph TD
 ```
 
 | Subsystem | Units | Responsibility |
-| --- | --- | --- |
+| --------------- | ------------------------------------------ | ----------------------------------------------------- |
 | Cli | Program, Context, HelpCommand | Argument parsing, mode dispatch, output routing, built-in help |
 | Configuration | VersionMarkConfig, ToolConfig, LintIssue | YAML config loading, validation, version capture |
 | Capture | VersionInfo | JSON serialization of captured version data |
@@ -39,7 +39,7 @@ graph TD
 The tool operates in four distinct modes, selected by command-line flags:
 
 | Mode | Flag | Description |
-| --- | --- | --- |
+| ---------- | -------------- | ---------------------------------------------------------- |
 | Capture | `--capture` | Runs configured commands and saves versions to JSON |
 | Publish | `--publish` | Reads JSON files and generates a markdown version report |
 | Lint | `--lint` | Validates the `.versionmark.yaml` configuration file |
@@ -289,7 +289,7 @@ Command-line args
 ## Design Constraints
 
 | Constraint | Value / Description |
-| --- | --- |
+| -------------------------- | ---------------------------------------------------------------------------------- |
 | Target frameworks | .NET 10, .NET 11 (multi-targeted) |
 | Supported platforms | Windows, Linux, macOS |
 | Shell execution | `cmd.exe /c` on Windows; `/bin/sh -c` on Linux and macOS |

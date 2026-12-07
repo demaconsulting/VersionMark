@@ -14,7 +14,7 @@ evidence set alongside the xUnit results.
 ### Features Used
 
 | Feature | Usage in VersionMark |
-| --- | --- |
+| ---------------------------- | --------------------------------------------------------------- |
 | `TestResults` (class) | Collection of test case results named `"VersionMark Self-Validation"` |
 | `TestResults.AddResult` | Record the pass/fail outcome of each self-validation scenario |
 | `TrxSerializer.Serialize` | Write the collection to a `.trx` file |

@@ -43,7 +43,7 @@ per-group bullet lines are emitted:
 #### Error Handling
 
 | Condition | Behavior |
-| --- | --- |
+| ------------------------ | -------------------------------------------------------------- |
 | `reportDepth <= 0` | `ArgumentOutOfRangeException` thrown before any output |
 | `versionInfos` is empty | Returns valid markdown with heading and no bullets |
 | Tool name is empty | Emitted as `- ****: version` |

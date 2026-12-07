@@ -118,7 +118,7 @@ Usage: versionmark [options]
 ```
 
 | Option | Description |
-| --- | --- |
+| ------------------------- | ---------------------------------------------------------------- |
 | **General** | |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
