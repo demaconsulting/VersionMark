@@ -19,7 +19,7 @@ context output and optionally written to a TRX or JUnit XML file.
 Test names:
 
 | Test name | Validates |
-| --- | --- |
+| ---------------------------------------------------- | ---------------------------------- |
 | `VersionMark_CapturesVersions` | Capture mode end-to-end |
 | `VersionMark_GeneratesMarkdownReport` | Publish mode end-to-end |
 | `VersionMark_LintPassesForValidConfig` | Lint mode: valid config exit 0 |

@@ -13,7 +13,7 @@ version strings for the current CI/CD job.
 #### Data Model
 
 | Property | Type | Description |
-| --- | --- | --- |
+| ---------- | ----------------------------------- | ----------------------------------------------- |
 | `Tools` | `Dictionary<string, ToolConfig>` | Maps tool names to their per-OS configuration |
 
 The dictionary is populated during `Load`. Tools with error-level issues are excluded;

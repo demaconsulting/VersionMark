@@ -13,7 +13,7 @@ flags and to write output or errors.
 #### Data Model
 
 | Property | Type | Default | Description |
-| --- | --- | --- | --- |
+| ---------------- | ------------ | ------------- | ---------------------------------------------------- |
 | `Version` | `bool` | `false` | `-v` / `--version` flag |
 | `Help` | `bool` | `false` | `-?`, `-h`, `--help` flag |
 | `Silent` | `bool` | `false` | `--silent` flag |
@@ -70,7 +70,7 @@ triggers errors without producing unwanted output.
 #### Error Handling
 
 | Condition | Behavior |
-| --- | --- |
+| ----------------------------------- | -------------------------------------------------------- |
 | `null` `args` passed to `Create` | `Create` throws `ArgumentNullException` |
 | Unknown argument token | `ArgumentParser` throws `ArgumentException` |
 | Option value missing, or an option name of the tool | `ArgumentParser` throws `ArgumentException` |

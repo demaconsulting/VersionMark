@@ -13,7 +13,7 @@ generation.
 #### Data Model
 
 | Property | Type | Description |
-| --- | --- | --- |
+| ------------ | ------------------------------ | ------------------------------------------------------- |
 | `JobId` | `string` | Identifies the CI/CD job that captured these versions |
 | `Versions` | `Dictionary<string, string>` | Maps tool names to their captured version strings |
 
@@ -48,7 +48,7 @@ the deserialized `VersionInfo` record.
 #### Error Handling
 
 | Condition | Method | Behavior |
-| --- | --- | --- |
+| ----------------------------------- | ----------------- | -------------------------------------------------- |
 | File does not exist | `LoadFromFile` | `ArgumentException` thrown |
 | JSON is invalid | `LoadFromFile` | `JsonException` caught, re-thrown as `ArgumentException` |
 | Deserialization returns null | `LoadFromFile` | `ArgumentException` thrown |

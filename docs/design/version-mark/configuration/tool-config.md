@@ -13,7 +13,7 @@ default entry.
 #### Data Model
 
 | Dictionary | Key values | Purpose |
-| --- | --- | --- |
+| ------------ | ------------------------------------------------ | ------------------------------------- |
 | `Command` | `""` (default), `"win"`, `"linux"`, `"macos"` | Shell command to execute |
 | `Regex` | `""` (default), `"win"`, `"linux"`, `"macos"` | Regex pattern with `version` group |
 

@@ -11,7 +11,7 @@ to report lint issues with precise file, line, and column coordinates.
 ### Features Used
 
 | Feature | Usage in VersionMark |
-| --- | --- |
+| ---------------------------- | --------------------------------------------------------------- |
 | `YamlStream` / `YamlDocument` | Load the raw YAML document from a `TextReader` |
 | `MappingNode` | Traverse the top-level mapping and each tool's mapping |
 | `ScalarNode` | Read string values (command, regex, OS override keys/values) |

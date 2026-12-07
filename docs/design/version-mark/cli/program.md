@@ -35,7 +35,7 @@ YamlDotNet, reports them itself; VersionMark makes no network calls. Stateless; 
 **`Run(Context context)` (static)** — Implements the following priority-ordered dispatch:
 
 | Priority | Condition | Action |
-| --- | --- | --- |
+| ---------- | -------------------- | ---------------------------------------------------------------- |
 | 1 | `context.Version` | Print version string and return |
 | — | Print banner | Executed after priority 1; **skipped when lint is dispatched** |
 | 2 | `context.Help` | Print usage and return |
@@ -83,7 +83,7 @@ parsed.
 #### Error Handling
 
 | Condition | Behavior |
-| --- | --- |
+| ---------------------------------------- | -------------------------------------------------------------------- |
 | `IsExpectedError` failure in capture or publish | `context.WriteError`; `ExitCode` set to 1 |
 | `ArgumentException` or `InvalidOperationException` from `Context.Create` | Written to `Console.Error`; exit code `1` |
 | Other `IsExpectedError` failure reaching `Main` | `Error: {message}` to stderr; exit code `1` |

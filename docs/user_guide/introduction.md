@@ -101,7 +101,7 @@ This generates a Markdown file consolidating versions from all jobs.
 ## Options
 
 | Option | Description |
-| --- | --- |
+| ------------------------ | --------------------------------------------------------------- |
 | **General** | |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
@@ -306,7 +306,7 @@ tools:
 Each tool entry in the `tools` dictionary supports the following properties:
 
 | Property | Required | Description |
-| --- | --- | --- |
+| --------------- | -------- | ---------------------------------------------------------------- |
 | `command` | Yes* | Shell command to execute to get version information |
 | `regex` | Yes* | Regular expression with named `version` group: `(?<version>...)` |
 | `command-win` | No | Command override for Windows |
