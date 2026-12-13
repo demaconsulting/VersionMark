@@ -66,10 +66,9 @@ sections:
         justification: |
           Consumers of the tool package depend on its software bill of materials to
           inventory the components it ships and to match them against vulnerability
-          data. SbomMark embeds a CycloneDX and an SPDX SBOM during packing, and the
-          build verifies that they describe the files of the package and checks them
-          against a conformance profile, so that a stale or incomplete SBOM cannot
-          ship.
+          data. Embedding CycloneDX and SPDX SBOMs during packing, verifying that they
+          describe the files of the package, and checking them against a conformance
+          profile on every build ensures that a stale or incomplete SBOM cannot ship.
           This requirement is satisfied by its children: it is a non-atomic (grouping)
           requirement, and verification evidence is carried by each atomic child
           requirement's tests.
