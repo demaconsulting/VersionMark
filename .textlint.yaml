@@ -46,6 +46,7 @@ words:
   - DEMA
   - distinguishability
   - demaconsulting
+  - cyclonedx
   - entrantly
   - lintmark
   - Hostx
@@ -54,6 +55,8 @@ words:
   - nestings
   - netstandard
   - sarif
+  - sbommark
+  - sboms
   - Sensmetry
   - Setext
   - shopt

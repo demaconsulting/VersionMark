@@ -416,6 +416,12 @@ reviews:
       - docs/reqstream/ots/tools/sonarscanner.yaml
       - docs/verification/ots/tools/sonarscanner.md
 
+  - id: OTS-SbomMark
+    title: Review that SbomMark Provides Required Functionality
+    paths:
+      - docs/reqstream/ots/tools/sbommark.yaml
+      - docs/verification/ots/tools/sbommark.md
+
   - id: OTS-TextLint
     title: Review that TextLint Provides Required Functionality
     paths:

@@ -22,7 +22,7 @@ provides a built-in self-validation mode.
 
 Tools that expose a `--validate` flag are verified by invoking that flag directly in the
 CI pipeline. The following tools fall into this category: BuildMark, CanvasNet, FileAssert, LintMark,
-ReqStream, ReviewMark, SarifMark, SonarMark, SysML2Tools, TextLint, and YamlLint. Each tool's
+ReqStream, ReviewMark, SarifMark, SbomMark, SonarMark, SysML2Tools, TextLint, and YamlLint. Each tool's
 self-validation exercises its own
 internal logic and reports results in TRX format. xUnit is treated similarly: the
 `dotnet test` run that executes the VersionMark test suite simultaneously validates that
@@ -36,7 +36,9 @@ review report — and FileAssert asserts the content of each generated document.
 FileAssert assertions confirm that Pandoc and WeasyPrint performed their respective
 conversion steps correctly. SonarScanner has no self-validation either: after its `end` step,
 FileAssert asserts that it wrote `.sonarqube/**/report-task.txt` with the identifier of the analysis
-task it submitted to SonarCloud.
+task it submitted to SonarCloud. SbomMark's self-validation covers SBOM generation and package verification;
+the build job additionally runs `sbommark verify` and `sbommark check` on the package it packs, and FileAssert
+asserts that the package carries both the CycloneDX and the SPDX SBOM.
 
 DemaConsulting.TestResults is verified through the SelfTest subsystem integration tests
 that exercise TRX and JUnit serialization. Microsoft.Extensions.FileSystemGlobbing is
@@ -50,7 +52,7 @@ and the help integration tests.
 The following evidence artifacts are collected during each CI run:
 
 For tools with built-in self-validation (BuildMark, CanvasNet, FileAssert, LintMark, ReqStream,
-ReviewMark, SarifMark, SonarMark, SysML2Tools, TextLint, YamlLint), the CI pipeline captures TRX
+ReviewMark, SarifMark, SbomMark, SonarMark, SysML2Tools, TextLint, YamlLint), the CI pipeline captures TRX
 result files stored as pipeline
 artifacts under the path `artifacts/{tool}-self-validation.trx`, where `{tool}` is the
 lowercase tool name (for example, `artifacts/buildmark-self-validation.trx`).
@@ -64,7 +66,9 @@ the content of each of the seven generated document types. These TRX files are c
 alongside the other self-validation artifacts and confirm that document conversion
 completed successfully and produced output matching the expected structure and content. For
 SonarScanner, evidence is provided by the FileAssert TRX results of the build job
-(`artifacts/fileassert-sonarscanner-{os}.trx`).
+(`artifacts/fileassert-sonarscanner-{os}.trx`). For SbomMark, evidence is also provided by the FileAssert TRX
+results of the build job (`artifacts/fileassert-sbommark-{os}.trx`), alongside its self-validation TRX
+(`artifacts/sbommark-self-validation-{os}.trx`).
 
 For DemaConsulting.TestResults, evidence is provided by the SelfTest integration tests
 that produce and assert TRX and JUnit XML files. For Microsoft.Extensions.FileSystemGlobbing,
@@ -80,7 +84,7 @@ When an OTS component is upgraded to a new version, the full CI pipeline is re-r
 that version before the upgrade is accepted.
 
 For tools with built-in self-validation (BuildMark, CanvasNet, FileAssert, LintMark, ReqStream,
-ReviewMark, SarifMark, SonarMark, SysML2Tools, TextLint, YamlLint, xUnit), the corresponding
+ReviewMark, SarifMark, SbomMark, SonarMark, SysML2Tools, TextLint, YamlLint, xUnit), the corresponding
 self-validation TRX must complete
 with zero failures. Any failure in the TRX output blocks the upgrade until the root cause is
 resolved.

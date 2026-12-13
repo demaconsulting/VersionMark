@@ -59,6 +59,27 @@ sections:
           - SonarMark_IssuesRetrieval
           - SonarScanner_AnalysisSubmitted
 
+      - id: VersionMark-Quality-SupplyChainTransparency
+        title: >-
+          The tool package shall carry software bills of materials that are
+          verified and checked before release.
+        justification: |
+          Consumers of the tool package depend on its software bill of materials to
+          inventory the components it ships and to match them against vulnerability
+          data. Embedding CycloneDX and SPDX SBOMs during packing, verifying that they
+          describe the files of the package, and checking them against a conformance
+          profile on every build ensures that a stale or incomplete SBOM cannot ship.
+          This requirement is satisfied by its children: it is a non-atomic (grouping)
+          requirement, and verification evidence is carried by each atomic child
+          requirement's tests.
+        tags: [quality]
+        children:
+          - VersionMark-OTS-SbomMark
+        tests:
+          - SbomMarkTool_GenerateBothFormats
+          - SbomMarkTool_VerifyPackage
+          - SbomMark_PackageSboms
+
       - id: VersionMark-Quality-PeerReview
         title: >-
           Every change shall receive documented, enforced peer review evidence
