@@ -51,6 +51,7 @@ includes:
   - docs/reqstream/ots/tools/canvasnet.yaml
   - docs/reqstream/ots/tools/lintmark.yaml
   - docs/reqstream/ots/tools/sonarscanner.yaml
+  - docs/reqstream/ots/tools/sbommark.yaml
   - docs/reqstream/ots/tools/textlint.yaml
   - docs/reqstream/ots/tools/yamllint.yaml
   - docs/reqstream/ots/yaml-dot-net.yaml

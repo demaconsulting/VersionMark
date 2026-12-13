@@ -42,6 +42,7 @@ It also covers verification evidence for the following Off-The-Shelf (OTS) compo
 - **ReqStream** - requirements traceability tool
 - **ReviewMark** - code review enforcement tool
 - **SarifMark** - SARIF report tool
+- **SbomMark** - package SBOM generation and checking tool
 - **SonarMark** - SonarCloud report tool
 - **SonarScanner** - SonarCloud static analysis scanner
 - **SysML2Tools** - SysML2 architecture modeling and diagram rendering tool
