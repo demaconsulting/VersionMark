@@ -7,7 +7,8 @@ Requirements for this OTS item are defined in the SbomMark OTS Software Requirem
 
 SbomMark embeds a CycloneDX 1.6 and an SPDX 2.3 SBOM in the tool package during `dotnet pack`, and its
 `sbommark` command verifies that the SBOMs describe the files of the package and checks them against a
-conformance profile.
+conformance profile. The tool project states a reviewed concluded license for every shipped third-party
+package with `SbomMarkConclude` items, so the SBOMs record those licenses with the provenance `review`.
 
 ### Verification Approach
 
