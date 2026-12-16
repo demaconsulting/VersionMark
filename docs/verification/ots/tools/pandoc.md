@@ -33,7 +33,8 @@ guide.
 **PandocGeneratesBuildNotes**: The CI pipeline runs Pandoc on
 `docs/build_notes/definition.yaml` to generate the build notes HTML document. FileAssert
 verifies the resulting HTML. This scenario is verified by the FileAssert TRX results for
-the build notes.
+the build notes, which also assert the SBOM section ("Dependency Report" and a shipped
+component).
 
 **PandocGeneratesCodeQualityReport**: The CI pipeline runs Pandoc on
 `docs/code_quality/definition.yaml` to generate the code quality HTML document. FileAssert

@@ -31,7 +31,8 @@ the FileAssert TRX results for the user guide PDF.
 
 **WeasyPrintGeneratesBuildNotesPdf**: The CI pipeline runs WeasyPrint to convert the build
 notes HTML to PDF. FileAssert must verify the resulting PDF. This scenario is verified by
-the FileAssert TRX results for the build notes PDF.
+the FileAssert TRX results for the build notes PDF, which also assert the SBOM section
+("Dependency Report" and a shipped component).
 
 **WeasyPrintGeneratesCodeQualityReportPdf**: The CI pipeline runs WeasyPrint to convert
 the code quality report HTML to PDF. FileAssert must verify the resulting PDF. This
