@@ -54,6 +54,10 @@ words:
   - ncipollo
   - nestings
   - netstandard
+  - newpage
+  - nullglob
+  - pdfa
+  - printmark
   - sarif
   - sbommark
   - sboms
@@ -67,6 +71,7 @@ words:
   - thirdparty
   - unidirectionality
   - venv
+  - Visio
   - VSINSTALLDIR
   - yamlfix
 
