@@ -33,7 +33,7 @@ It also covers verification evidence for the following Off-The-Shelf (OTS) compo
 - **DemaConsulting.HelpCards** - built-in help library (runtime)
 - **DemaConsulting.TestResults** - TRX/JUnit result serialization library (runtime)
 - **Microsoft.Extensions.FileSystemGlobbing** - glob-pattern file matching library (runtime)
-- **YamlDotNet** - YAML parsing library (runtime)
+- **SharpYaml** - YAML parsing library (runtime)
 - **BuildMark** - build notes generation tool
 - **CanvasNet** - diagram and image rendering tool
 - **FileAssert** - file content assertion tool
@@ -77,7 +77,7 @@ In-house items have parallel artifacts in the following locations:
   `test/DemaConsulting.VersionMark.Tests/Utilities/PathHelpersTests.cs`
 
 Runtime OTS items have artifacts in `docs/reqstream/ots/`, `docs/design/ots/`, and
-`docs/verification/ots/`, for example `docs/verification/ots/yaml-dot-net.md`. OTS tools never ship
+`docs/verification/ots/`, for example `docs/verification/ots/sharp-yaml.md`. OTS tools never ship
 and have artifacts in the `ots/tools/` folders:
 
 - Requirements: `docs/reqstream/ots/tools/`, for example `docs/reqstream/ots/tools/buildmark.yaml`

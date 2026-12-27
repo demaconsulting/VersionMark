@@ -28,7 +28,7 @@ Runtime OTS items:
 - **DemaConsulting.HelpCards**: integration and usage design.
 - **DemaConsulting.TestResults**: integration and usage design.
 - **FileSystemGlobbing**: integration and usage design.
-- **YamlDotNet**: integration and usage design.
+- **SharpYaml**: integration and usage design.
 
 OTS tools:
 

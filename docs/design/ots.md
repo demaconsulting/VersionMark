@@ -1,7 +1,7 @@
 # OTS Integration Design
 
 VersionMark consumes four runtime Off-The-Shelf (OTS) libraries:
-**YamlDotNet**, **Microsoft.Extensions.FileSystemGlobbing**,
+**SharpYaml**, **Microsoft.Extensions.FileSystemGlobbing**,
 **DemaConsulting.TestResults**, and **DemaConsulting.HelpCards**. These runtime OTS items ship with
 the tool: they are parts of the system in `docs/sysml2/model/ots.sysml`, and each unit that uses one
 declares a dependency on it. The repository is also built, tested, and documented by OTS tools that
@@ -10,13 +10,13 @@ cross-reference to the per-item design files.
 
 ## Integration Strategy
 
-The runtime OTS items YamlDotNet, Microsoft.Extensions.FileSystemGlobbing,
+The runtime OTS items SharpYaml, Microsoft.Extensions.FileSystemGlobbing,
 DemaConsulting.TestResults, and DemaConsulting.HelpCards are each consumed only through a single
 local unit that acts as an adapter boundary. No OTS type leaks beyond the unit that owns it:
 
 | OTS Item | Consuming Unit | Subsystem |
 | --- | --- | --- |
-| YamlDotNet | VersionMarkConfig | Configuration |
+| SharpYaml | VersionMarkConfig | Configuration |
 | Microsoft.Extensions.FileSystemGlobbing | GlobMatcher | Utilities |
 | DemaConsulting.TestResults | Validation | SelfTest |
 | DemaConsulting.HelpCards | HelpCommand | Cli |
@@ -28,7 +28,7 @@ test helpers of DemaConsulting.HelpCards to validate the help cards and run thei
 See the individual per-item design files for details of features used and initialization
 requirements:
 
-- See *YamlDotNet Integration Design*
+- See *SharpYaml Integration Design*
 - See *Microsoft.Extensions.FileSystemGlobbing Integration Design*
 - See *DemaConsulting.TestResults Integration Design*
 - See *DemaConsulting.HelpCards Integration Design*

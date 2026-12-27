@@ -30,7 +30,7 @@ written to `Console.Error` as `Error: {message}`, returning exit code 1. Other e
 `FormatException`, `InvalidDataException`, and `JsonException`; false otherwise. These failures come
 from what the user supplied (arguments, files, or data), so they are reported as a plain error rather
 than as a defect. YAML parser errors are not listed because `VersionMarkConfig`, the only unit that uses
-YamlDotNet, reports them itself; VersionMark makes no network calls. Stateless; no side effects.
+SharpYaml, reports them itself; VersionMark makes no network calls. Stateless; no side effects.
 
 **`Run(Context context)` (static)** — Implements the following priority-ordered dispatch:
 

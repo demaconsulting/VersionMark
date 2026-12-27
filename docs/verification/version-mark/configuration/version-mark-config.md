@@ -164,3 +164,45 @@ reported in the issue list. This scenario is tested by
 
 **VersionMarkConfig_Load_IssuesContainFilePath**: Issue records include the config file
 path. This scenario is tested by `VersionMarkConfig_Load_IssuesContainFilePath`.
+
+**VersionMarkConfig_Load_SyntaxError_ReportsPosition**: A syntax error is reported as one
+error issue at the position the loader has always reported. This scenario is tested by
+`VersionMarkConfig_Load_SyntaxError_ReportsPosition`.
+
+**VersionMarkConfig_Load_DuplicateKey_ReportsPositionOfSecond**: A key repeated in one
+mapping, plain or quoted, is an error at the second occurrence. This scenario is tested by
+`VersionMarkConfig_Load_DuplicateKey_ReportsPositionOfSecond`, and for a repeat through an
+alias by `VersionMarkConfig_Load_DuplicateKeyThroughAlias_ReportsError`.
+
+**VersionMarkConfig_Load_UnknownAlias_ReportsError**: An alias of an anchor that is not
+defined is an error at the alias, and an anchor does not carry into the next document. This
+scenario is tested by `VersionMarkConfig_Load_UnknownAlias_ReportsError` and
+`VersionMarkConfig_Load_AliasAcrossDocuments_ReportsError`.
+
+**VersionMarkConfig_Load_SecondDocument_IsIgnored**: Only the first document is used, and
+a syntax error in a later document fails the load. This scenario is tested by
+`VersionMarkConfig_Load_SecondDocument_IsIgnored` and
+`VersionMarkConfig_Load_SyntaxErrorInSecondDocument_ReportsError`.
+
+**VersionMarkConfig_Load_AnchorsAndAliases_AreResolved**: Anchored scalars and mappings
+are reused through aliases. This scenario is tested by
+`VersionMarkConfig_Load_AnchorsAndAliases_AreResolved`.
+
+**VersionMarkConfig_Load_MergeKey_IsNotExpanded**: A `<<` merge key is an ordinary key and
+is not expanded. This scenario is tested by `VersionMarkConfig_Load_MergeKey_IsNotExpanded`.
+
+**VersionMarkConfig_Load_ScalarValues_KeepWrittenText**: Numbers, tildes, and block
+scalars keep the text that was written. This scenario is tested by
+`VersionMarkConfig_Load_ScalarValues_KeepWrittenText`.
+
+**VersionMarkConfig_Load_MarkerOnly_ReportsNonMappingRoot**: A document of only a start
+marker is not a mapping, and a comment-only file holds no document. This scenario is tested
+by `VersionMarkConfig_Load_MarkerOnly_ReportsNonMappingRoot` and
+`VersionMarkConfig_Load_CommentOnly_ReportsNoDocuments`.
+
+**VersionMarkConfig_Load_NestingBeyondLimit_ReportsError**: A value nested beyond 64
+levels, even 100,000 levels deep, is a positioned error rather than a crash, and aliases
+that expand beyond 100,000 nodes are refused. This scenario is tested by
+`VersionMarkConfig_Load_NestingBeyondLimit_ReportsError`,
+`VersionMarkConfig_Load_NestingOneHundredThousandLevels_ReportsErrorWithoutOverflow`, and
+`VersionMarkConfig_Load_AliasExpansionBeyondLimit_ReportsError`.

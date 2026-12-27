@@ -29,7 +29,7 @@ issues.
 
 - *Type*: In-process .NET public API (static method).
 - *Role*: Provider.
-- *Contract*: Checks file existence; parses YAML via YamlDotNet; validates the root node
+- *Contract*: Checks file existence; parses YAML via SharpYaml; validates the root node
   is a mapping; locates the `tools` key; calls `ValidateTool` for each entry; returns a
   `VersionMarkLoadResult` containing the parsed `VersionMarkConfig` (or `null` on error)
   and all `LintIssue` records. Uses an accumulate-and-continue strategy — all issues are
@@ -82,7 +82,7 @@ and `ToolConfig` have no dependencies on each other or on other VersionMark subs
    Exposes `GetEffectiveCommand` and `GetEffectiveRegex` for OS-resolved lookup.
 
 3. **`VersionMarkConfig`** — the orchestrator. Its `Load` method drives YAML parsing using
-   YamlDotNet, calls `ValidateTool` for each tool entry, and accumulates all `LintIssue`
+   SharpYaml, calls `ValidateTool` for each tool entry, and accumulates all `LintIssue`
    records into a single `VersionMarkLoadResult`. Its `FindVersions` method iterates the
    loaded `ToolConfig` entries, calls `GetEffectiveCommand` and `GetEffectiveRegex`,
    executes each command in an OS shell, and returns a `VersionInfo` record.

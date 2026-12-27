@@ -53,7 +53,7 @@ includes:
   - docs/reqstream/ots/tools/sbommark.yaml
   - docs/reqstream/ots/tools/textlint.yaml
   - docs/reqstream/ots/tools/yamllint.yaml
-  - docs/reqstream/ots/yaml-dot-net.yaml
+  - docs/reqstream/ots/sharp-yaml.yaml
   - docs/reqstream/ots/microsoft-extensions-file-system-globbing.yaml
   - docs/reqstream/ots/dema-consulting-test-results.yaml
   - docs/reqstream/ots/help-cards.yaml
