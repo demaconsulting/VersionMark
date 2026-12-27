@@ -50,6 +50,8 @@ jobs:
             10.x
             11.x
 
+      # The package and its symbols package become release assets; the SBOMs that SbomMark extracted
+      # (DemaConsulting.VersionMark.<version>.cdx.json and .spdx.json) travel with them.
       - name: Download package artifacts
         uses: actions/download-artifact@v8
         with:
