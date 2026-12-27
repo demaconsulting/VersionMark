@@ -10,9 +10,10 @@ produced correctly and contain the expected content.
 FileAssert is verified through two mechanisms. First, the CI pipeline runs
 `dotnet fileassert --validate --results artifacts/fileassert-self-validation.trx`, which
 executes FileAssert's internal test suite and writes results to a TRX file. Second,
-FileAssert is exercised in CI by asserting the content of each of the seven generated
+FileAssert is exercised in CI by asserting the content of each of the nine generated
 document types (build notes, code quality report, code review plan, code review report,
-design document, verification document, and user guide). A passing CI run with all
+design document, verification document, user guide, requirements document, and trace matrix).
+A passing CI run with all
 FileAssert assertions provides functional evidence that FileAssert is operating correctly.
 
 ### Test Environment
@@ -41,11 +42,13 @@ This scenario corresponds to test IDs `FileAssert_VersionDisplay` and
 `FileAssert_HelpDisplay` in the requirements traceability matrix.
 
 **FileAssertFunctionalEvidence**: The CI pipeline runs FileAssert assertions on each of
-the seven generated document types (PDF). All assertions must pass, confirming
+the nine generated document types (PDF). All assertions must pass, confirming
 that FileAssert is evaluating file content correctly in the CI environment. This scenario
 is verified by `artifacts/fileassert-build-notes.trx` (test `PrintMark_BuildNotesPdf`),
 `artifacts/fileassert-code-quality.trx` (test `PrintMark_CodeQualityPdf`),
 `artifacts/fileassert-code-review.trx` (tests `PrintMark_ReviewPlanPdf` and
 `PrintMark_ReviewReportPdf`), `artifacts/fileassert-design.trx` (test `PrintMark_DesignPdf`),
-`artifacts/fileassert-verification.trx` (test `PrintMark_VerificationPdf`), and
-`artifacts/fileassert-user-guide.trx` (test `PrintMark_UserGuidePdf`).
+`artifacts/fileassert-verification.trx` (test `PrintMark_VerificationPdf`),
+`artifacts/fileassert-user-guide.trx` (test `PrintMark_UserGuidePdf`), and
+`artifacts/fileassert-requirements.trx` (tests `PrintMark_RequirementsPdf` and
+`PrintMark_TraceMatrixPdf`, the first-pass results that ReqStream consumes).

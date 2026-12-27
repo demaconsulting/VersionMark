@@ -29,9 +29,11 @@ internal logic and reports results in TRX format. xUnit is treated similarly: th
 xUnit itself is operating correctly.
 
 Tools without a built-in self-validation mode are verified through functional evidence produced during the CI document
-generation pipeline. PrintMark falls into this category. The CI pipeline generates seven document types — requirements
-report, design document, verification document, user guide, build notes, code quality report, and code review report —
-and FileAssert asserts the content of each generated document. Successful FileAssert assertions confirm that PrintMark
+generation pipeline. PrintMark falls into this category. The CI pipeline generates nine document types — build notes,
+code quality report, code review plan, code review report, design document, verification document, user guide,
+requirements document, and trace matrix — and FileAssert asserts the content of each generated document. The
+requirements document and the trace matrix are compiled twice, and the first-pass FileAssert result is the evidence
+that ReqStream consumes. Successful FileAssert assertions confirm that PrintMark
 compiled its documents correctly. SonarScanner has no self-validation either: after its `end` step, FileAssert asserts
 that it wrote `.sonarqube/**/report-task.txt` with the identifier of the analysis task it submitted to SonarCloud.
 SbomMark's self-validation covers SBOM generation, package verification, extraction, and the dependency report; the

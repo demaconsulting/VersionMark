@@ -34,6 +34,7 @@ tests:
                 - contains: "pkg:nuget/DemaConsulting.HelpCards@"
                 - contains: "pkg:nuget/DemaConsulting.TestResults@"
                 - contains: "pkg:nuget/YamlDotNet@"
+                - contains: "pkg:nuget/Microsoft.Extensions.FileSystemGlobbing@"
             - pattern: "_manifest/spdx_2.3/manifest.spdx.json"
               count: 1
               text:

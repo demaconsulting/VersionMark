@@ -32,6 +32,8 @@ Runtime OTS items:
 
 OTS tools:
 
+- **PrintMark**: integration and usage design.
+- **SbomMark**: integration and usage design.
 - **SysML2Tools**: integration and usage design.
 
 The following topics are out of scope:
