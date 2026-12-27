@@ -186,6 +186,7 @@ reviews:
       - docs/design/version-mark/configuration/version-mark-config.md
       - docs/verification/version-mark/configuration/version-mark-config.md
       - src/**/Configuration/VersionMarkConfig.cs
+      - src/**/Configuration/VersionMarkConfig.Yaml.cs
       - test/**/Configuration/VersionMarkConfigTests.cs
       - test/**/Configuration/VersionMarkConfigLoadTests.cs
 
@@ -430,12 +431,12 @@ reviews:
       - docs/reqstream/ots/tools/yamllint.yaml
       - docs/verification/ots/tools/yamllint.md
 
-  - id: OTS-YamlDotNet
-    title: Review that YamlDotNet Provides Required Functionality
+  - id: OTS-SharpYaml
+    title: Review that SharpYaml Provides Required Functionality
     paths:
-      - docs/reqstream/ots/yaml-dot-net.yaml
-      - docs/design/ots/yaml-dot-net.md
-      - docs/verification/ots/yaml-dot-net.md
+      - docs/reqstream/ots/sharp-yaml.yaml
+      - docs/design/ots/sharp-yaml.md
+      - docs/verification/ots/sharp-yaml.md
 
   - id: OTS-FileSystemGlobbing
     title: Review that FileSystemGlobbing Provides Required Functionality

@@ -3,13 +3,13 @@ package OtsDependencies {
 
     doc /* Off-the-shelf (OTS) runtime dependencies used by VersionMark. */
 
-    part def YamlDotNet {
-        doc /* OTS: YamlDotNet. */
+    part def SharpYaml {
+        doc /* OTS: SharpYaml. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/yaml-dot-net.md");
-            verificationFiles = ("docs/verification/ots/yaml-dot-net.md");
-            requirementFiles = ("docs/reqstream/ots/yaml-dot-net.yaml");
+            designFiles = ("docs/design/ots/sharp-yaml.md");
+            verificationFiles = ("docs/verification/ots/sharp-yaml.md");
+            requirementFiles = ("docs/reqstream/ots/sharp-yaml.yaml");
         }
     }
 

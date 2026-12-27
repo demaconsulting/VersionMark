@@ -126,7 +126,7 @@ internal static class Program
     ///     These failures come from what the user supplied (arguments, files, data), so a one-line
     ///     <c>Error:</c> message and exit code 1 serve the user better than a stack trace and a runtime
     ///     crash code. YAML parser errors are not listed because <see cref="VersionMarkConfig"/>, the only
-    ///     unit that uses YamlDotNet, reports them itself; VersionMark makes no network calls, so no HTTP
+    ///     unit that uses SharpYaml, reports them itself; VersionMark makes no network calls, so no HTTP
     ///     exception is listed either. Stateless and thread-safe.
     /// </remarks>
     internal static bool IsExpectedError(Exception ex) =>

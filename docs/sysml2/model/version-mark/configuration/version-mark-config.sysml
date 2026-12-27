@@ -6,7 +6,10 @@ package VersionMark_VersionMarkConfig {
         doc /* Loads, validates, and executes `.versionmark.yaml` tool version capture. */
 
         metadata info : SoftwareInfo {
-            sourceFiles = ("src/DemaConsulting.VersionMark/Configuration/VersionMarkConfig.cs");
+            sourceFiles = (
+                "src/DemaConsulting.VersionMark/Configuration/VersionMarkConfig.cs",
+                "src/DemaConsulting.VersionMark/Configuration/VersionMarkConfig.Yaml.cs"
+            );
             testFiles = (
                 "test/DemaConsulting.VersionMark.Tests/Configuration/VersionMarkConfigTests.cs",
                 "test/DemaConsulting.VersionMark.Tests/Configuration/VersionMarkConfigLoadTests.cs"
@@ -28,5 +31,5 @@ package VersionMark_VersionMarkConfig {
     dependency VersionMarkConfig to VersionMark_ToolConfig::ToolConfig;
     dependency VersionMarkConfig to VersionMark_LintIssue::LintIssue;
     dependency VersionMarkConfig to VersionMark_VersionInfo::VersionInfo;
-    dependency VersionMarkConfig to OtsDependencies::YamlDotNet;
+    dependency VersionMarkConfig to OtsDependencies::SharpYaml;
 }

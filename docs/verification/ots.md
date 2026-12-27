@@ -11,7 +11,7 @@ self-validation mode, verification is based on functional evidence produced duri
 build and document generation pipeline.
 
 Runtime OTS items (DemaConsulting.HelpCards, DemaConsulting.TestResults,
-Microsoft.Extensions.FileSystemGlobbing, and YamlDotNet) ship with the tool and have their
+Microsoft.Extensions.FileSystemGlobbing, and SharpYaml) ship with the tool and have their
 verification documents in `ots/`. OTS tools never ship; their verification documents are in
 `ots/tools/`.
 
@@ -44,7 +44,7 @@ standalone file of each format.
 DemaConsulting.TestResults is verified through the SelfTest subsystem integration tests
 that exercise TRX and JUnit serialization. Microsoft.Extensions.FileSystemGlobbing is
 verified through the GlobMatcher unit tests that exercise glob-pattern file matching.
-YamlDotNet is verified through the Configuration subsystem unit and integration tests that
+SharpYaml is verified through the Configuration subsystem unit and integration tests that
 exercise YAML parsing. DemaConsulting.HelpCards is verified through the HelpCommand unit tests
 and the help integration tests.
 
@@ -73,7 +73,7 @@ results of the build job (`artifacts/fileassert-sbommark-{os}.trx`), alongside i
 
 For DemaConsulting.TestResults, evidence is provided by the SelfTest integration tests
 that produce and assert TRX and JUnit XML files. For Microsoft.Extensions.FileSystemGlobbing,
-evidence is provided by the GlobMatcher unit tests. For YamlDotNet, evidence is provided
+evidence is provided by the GlobMatcher unit tests. For SharpYaml, evidence is provided
 by the Configuration subsystem unit and integration tests. For DemaConsulting.HelpCards,
 evidence is provided by the HelpCommand unit tests, which validate the shipped cards with
 warnings treated as errors, and by the integration tests that run the compiled tool with
@@ -94,7 +94,7 @@ For PrintMark, all FileAssert assertions on the generated document types
 must pass. A failure in any FileAssert assertion indicates that a compilation step produced
 unexpected output and must be investigated before the upgrade proceeds.
 
-For DemaConsulting.TestResults, Microsoft.Extensions.FileSystemGlobbing, YamlDotNet, and
+For DemaConsulting.TestResults, Microsoft.Extensions.FileSystemGlobbing, SharpYaml, and
 DemaConsulting.HelpCards, the relevant subsystem and unit tests must pass with zero failures
 across all supported platform matrix combinations.
 

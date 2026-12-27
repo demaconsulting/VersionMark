@@ -202,7 +202,7 @@ The self-validation suite includes the following named tests:
 
 ## Dependencies
 
-- **YamlDotNet** — YAML deserialization of `.versionmark.yaml`; see *YamlDotNet
+- **SharpYaml** — YAML parsing of `.versionmark.yaml`; see *SharpYaml
   Integration Design* for details.
 - **Microsoft.Extensions.FileSystemGlobbing** — glob-pattern file matching in publish mode;
   see *Microsoft.Extensions.FileSystemGlobbing Integration Design* for details.

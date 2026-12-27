@@ -22,8 +22,8 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using DemaConsulting.VersionMark.Capture;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using SharpYaml;
+using SharpYaml.Model;
 
 namespace DemaConsulting.VersionMark.Configuration;
 
@@ -123,7 +123,7 @@ public sealed record ToolConfig
 /// <summary>
 ///     Configuration loaded from .versionmark.yaml file.
 /// </summary>
-public sealed record VersionMarkConfig
+public sealed partial record VersionMarkConfig
 {
     /// <summary>
     ///     Gets the dictionary of tool configurations keyed by tool name.
@@ -183,16 +183,16 @@ public sealed record VersionMarkConfig
         var issues = new List<LintIssue>();
 
         // Parse YAML, reporting any syntax errors with their source location
-        YamlStream yaml;
+        YamlElement? root;
         try
         {
-            using var reader = new StreamReader(filePath, System.Text.Encoding.UTF8);
-            yaml = new YamlStream();
-            yaml.Load(reader);
+            // The file is decoded here (byte-order mark honored, an undecodable byte replaced) and parsed as text
+            var text = File.ReadAllText(filePath, System.Text.Encoding.UTF8);
+            root = LoadDocument(text);
         }
         catch (YamlException ex)
         {
-            issues.Add(new LintIssue(filePath, ex.Start.Line + 1, ex.Start.Column + 1, LintSeverity.Error, $"Failed to parse YAML file: {ex.Message}"));
+            issues.Add(new LintIssue(filePath, DisplayLine(ex.Start), DisplayColumn(ex.Start), LintSeverity.Error, $"Failed to parse YAML file: {Describe(ex)}"));
             return new VersionMarkLoadResult(null, issues);
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
@@ -207,42 +207,54 @@ public sealed record VersionMarkConfig
         }
 
         // Validate that the file contains at least one YAML document
-        if (yaml.Documents.Count == 0)
+        if (root is null)
         {
             issues.Add(new LintIssue(filePath, 1, 1, LintSeverity.Error, "YAML file contains no documents"));
             return new VersionMarkLoadResult(null, issues);
         }
 
         // Validate that the root node is a YAML mapping
-        if (yaml.Documents[0].RootNode is not YamlMappingNode rootNode)
+        if (root is not YamlMapping rootNode)
         {
-            var node = yaml.Documents[0].RootNode;
-            issues.Add(CreateIssue(filePath, node, LintSeverity.Error, "Root node must be a YAML mapping"));
+            issues.Add(CreateIssue(filePath, root, LintSeverity.Error, "Root node must be a YAML mapping"));
             return new VersionMarkLoadResult(null, issues);
         }
 
-        // Warn about unknown top-level keys; they are non-fatal
-        foreach (var keyNode in rootNode.Children.Keys.OfType<YamlScalarNode>().Where(k => k.Value != "tools"))
+        // Warn about unknown top-level keys, which are non-fatal, and find the 'tools' section
+        YamlElement? toolsNode = null;
+        foreach (var (key, value) in EntriesOf(rootNode))
         {
-            issues.Add(CreateIssue(filePath, keyNode, LintSeverity.Warning, $"Unknown top-level key '{keyNode.Value}'"));
+            if (key is not YamlValue keyNode)
+            {
+                continue;
+            }
+
+            if (TextOf(keyNode) == "tools")
+            {
+                toolsNode = value;
+            }
+            else
+            {
+                issues.Add(CreateIssue(filePath, keyNode, LintSeverity.Warning, $"Unknown top-level key '{TextOf(keyNode)}'"));
+            }
         }
 
         // Ensure a 'tools' section is present
-        if (!rootNode.Children.TryGetValue(new YamlScalarNode("tools"), out var toolsNode))
+        if (toolsNode is null)
         {
             issues.Add(CreateIssue(filePath, rootNode, LintSeverity.Error, "Configuration must contain a 'tools' section"));
             return new VersionMarkLoadResult(null, issues);
         }
 
         // Validate that 'tools' is a YAML mapping
-        if (toolsNode is not YamlMappingNode toolsMapping)
+        if (toolsNode is not YamlMapping toolsMapping)
         {
             issues.Add(CreateIssue(filePath, toolsNode, LintSeverity.Error, "The 'tools' section must be a mapping"));
             return new VersionMarkLoadResult(null, issues);
         }
 
         // Require at least one tool to be defined
-        if (toolsMapping.Children.Count == 0)
+        if (toolsMapping.Count == 0)
         {
             issues.Add(CreateIssue(filePath, toolsMapping, LintSeverity.Error, "Configuration must contain at least one tool"));
             return new VersionMarkLoadResult(null, issues);
@@ -250,16 +262,16 @@ public sealed record VersionMarkConfig
 
         // Validate each tool entry and collect all issues before deciding whether to build the config
         var tools = new Dictionary<string, ToolConfig>();
-        foreach (var toolEntry in toolsMapping.Children)
+        foreach (var (toolKey, toolValue) in EntriesOf(toolsMapping))
         {
             // Tool names must be scalar values
-            if (toolEntry.Key is not YamlScalarNode toolKeyNode)
+            if (toolKey is not YamlValue toolKeyNode)
             {
-                issues.Add(CreateIssue(filePath, toolEntry.Key, LintSeverity.Error, "Tool names must be scalar values"));
+                issues.Add(CreateIssue(filePath, toolKey, LintSeverity.Error, "Tool names must be scalar values"));
                 continue;
             }
 
-            var toolName = toolKeyNode.Value ?? string.Empty;
+            var toolName = TextOf(toolKeyNode);
 
             // Tool names must be non-empty
             if (string.IsNullOrWhiteSpace(toolName))
@@ -269,9 +281,9 @@ public sealed record VersionMarkConfig
             }
 
             // Tool configuration must be a mapping
-            if (toolEntry.Value is not YamlMappingNode toolNode)
+            if (toolValue is not YamlMapping toolNode)
             {
-                issues.Add(CreateIssue(filePath, toolEntry.Value, LintSeverity.Error, $"Tool '{toolName}' configuration must be a mapping"));
+                issues.Add(CreateIssue(filePath, toolValue, LintSeverity.Error, $"Tool '{toolName}' configuration must be a mapping"));
                 continue;
             }
 
@@ -326,7 +338,7 @@ public sealed record VersionMarkConfig
     private static void ValidateTool(
         string filePath,
         string toolName,
-        YamlMappingNode toolNode,
+        YamlMapping toolNode,
         List<LintIssue> issues,
         out ToolConfig? toolConfig)
     {
@@ -336,24 +348,24 @@ public sealed record VersionMarkConfig
         var hasRegex = false;
         var toolIssuesBefore = issues.Count;
 
-        foreach (var entry in toolNode.Children)
+        foreach (var (entryKey, entryValue) in EntriesOf(toolNode))
         {
             // All tool config keys must be scalar values
-            if (entry.Key is not YamlScalarNode entryKeyNode)
+            if (entryKey is not YamlValue entryKeyNode)
             {
-                issues.Add(CreateIssue(filePath, entry.Key, LintSeverity.Error, $"Tool '{toolName}' configuration keys must be scalar values"));
+                issues.Add(CreateIssue(filePath, entryKey, LintSeverity.Error, $"Tool '{toolName}' configuration keys must be scalar values"));
                 continue;
             }
 
             // All tool config values must be scalar values
-            if (entry.Value is not YamlScalarNode entryValueNode)
+            if (entryValue is not YamlValue entryValueNode)
             {
-                issues.Add(CreateIssue(filePath, entry.Value, LintSeverity.Error, $"Tool '{toolName}' configuration values must be scalar values"));
+                issues.Add(CreateIssue(filePath, entryValue, LintSeverity.Error, $"Tool '{toolName}' configuration values must be scalar values"));
                 continue;
             }
 
-            var key = entryKeyNode.Value ?? string.Empty;
-            var value = entryValueNode.Value ?? string.Empty;
+            var key = TextOf(entryKeyNode);
+            var value = TextOf(entryValueNode);
 
             // Warn about unrecognized keys without failing validation
             if (!ValidToolKeys.Contains(key))
@@ -473,7 +485,7 @@ public sealed record VersionMarkConfig
         string toolName,
         string key,
         string value,
-        YamlNode node,
+        YamlElement node,
         List<LintIssue> issues)
     {
         try
@@ -489,15 +501,18 @@ public sealed record VersionMarkConfig
 
     /// <summary>
     ///     Creates a <see cref="LintIssue"/> using the source location of a YAML node,
-    ///     converting from the zero-based offsets reported by YamlDotNet to one-based display values.
+    ///     converting from the zero-based offsets reported by SharpYaml to one-based display values.
     /// </summary>
     /// <param name="filePath">Path to the configuration file.</param>
     /// <param name="node">YAML node whose start position provides the line and column.</param>
     /// <param name="severity">Severity of the issue.</param>
     /// <param name="description">Human-readable description of the issue.</param>
     /// <returns>A new <see cref="LintIssue"/> with one-based line and column numbers.</returns>
-    private static LintIssue CreateIssue(string filePath, YamlNode node, LintSeverity severity, string description)
-        => new(filePath, node.Start.Line + 1, node.Start.Column + 1, severity, description);
+    private static LintIssue CreateIssue(string filePath, YamlElement node, LintSeverity severity, string description)
+    {
+        var start = StartOf(node);
+        return new(filePath, DisplayLine(start), DisplayColumn(start), severity, description);
+    }
 
     /// <summary>
     ///     Finds versions for the specified tools.

@@ -14,7 +14,9 @@ sections:
             children:
               - VersionMark-VersionMarkConfig-ReadFromFile
               - VersionMark-VersionMarkConfig-Load
-              - VersionMark-OTS-YamlDotNet
+              - VersionMark-OTS-SharpYaml-ParseYaml
+              - VersionMark-OTS-SharpYaml-SourcePositions
+              - VersionMark-OTS-SharpYaml-Limits
             tests:
               - Configuration_ReadFromFile_MultipleTools_AllToolsAccessible
 

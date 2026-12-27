@@ -18,7 +18,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Globalization;
 using System.Runtime.Versioning;
+using System.Text;
 using DemaConsulting.VersionMark.Configuration;
 
 namespace DemaConsulting.VersionMark.Tests.Configuration;
@@ -787,5 +789,328 @@ public class VersionMarkConfigLoadTests
             File.SetUnixFileMode(tempFile, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             File.Delete(tempFile);
         }
+    }
+
+    /// <summary>
+    ///     Writes YAML text to a temporary file, loads it, and deletes the file.
+    /// </summary>
+    /// <param name="yaml">The YAML text to load.</param>
+    /// <returns>The result of loading the text.</returns>
+    private static VersionMarkLoadResult LoadYaml(string yaml)
+    {
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(tempFile, yaml);
+            return VersionMarkConfig.Load(tempFile);
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
+    }
+
+    /// <summary>
+    ///     Loads YAML text that must fail to parse and returns the one error that is reported.
+    /// </summary>
+    /// <param name="yaml">The YAML text to load.</param>
+    /// <returns>The single error issue.</returns>
+    private static LintIssue LoadSingleParseError(string yaml)
+    {
+        var (config, issues) = LoadYaml(yaml);
+        Assert.Null(config);
+        var issue = Assert.Single(issues);
+        Assert.Equal(LintSeverity.Error, issue.Severity);
+        Assert.StartsWith("Failed to parse YAML file: ", issue.Description);
+        return issue;
+    }
+
+    /// <summary>
+    ///     Test that a syntax error is reported at the position the loader has always reported.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_SyntaxError_ReportsPosition()
+    {
+        // Arrange - A flow sequence that is never closed
+        const string yaml = "tools:\n  dotnet:\n    command: [unclosed bracket\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The position is the end of the text, as it has always been reported
+        Assert.Multiple(
+            () => Assert.Equal(5, issue.Line),
+            () => Assert.Equal(2, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that a repeated key is reported at the position of the second occurrence.
+    /// </summary>
+    [Theory]
+    [InlineData("tools:\n  dotnet:\n    command: a\n    regex: '(?<version>1)'\n    command: b\n", 6, 6)]
+    [InlineData("tools:\n  dotnet:\n    command: a\n    'command': b\n", 5, 6)]
+    [InlineData("tools:\n  a: {}\ntools:\n  b: {}\n", 4, 2)]
+    public void VersionMarkConfig_Load_DuplicateKey_ReportsPositionOfSecond(string yaml, int line, int column)
+    {
+        // Act - Load text that repeats a key within one mapping
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error names the repeat and is at the second occurrence
+        Assert.Multiple(
+            () => Assert.Contains("Duplicate key", issue.Description),
+            () => Assert.Equal(line, issue.Line),
+            () => Assert.Equal(column, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that a repeated key written through an alias is refused.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_DuplicateKeyThroughAlias_ReportsError()
+    {
+        // Arrange - A key that an alias stands for, then the same key as plain text
+        const string yaml = "x: &k command\ntools:\n  dotnet:\n    *k : a\n    command: b\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The repeat is found at the second occurrence
+        Assert.Multiple(
+            () => Assert.Contains("Duplicate key", issue.Description),
+            () => Assert.Equal(6, issue.Line),
+            () => Assert.Equal(6, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that an alias of an anchor that is not defined is a positioned parse error.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_UnknownAlias_ReportsError()
+    {
+        // Arrange - An alias with no anchor
+        const string yaml = "tools:\n  dotnet:\n    command: *nope\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error names the alias and is at the alias
+        Assert.Multiple(
+            () => Assert.Contains("nope", issue.Description),
+            () => Assert.Equal(4, issue.Line),
+            () => Assert.Equal(15, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that an anchor does not carry from one document to the next.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_AliasAcrossDocuments_ReportsError()
+    {
+        // Arrange - An anchor in the first document and an alias of it in the second
+        const string yaml = "a: &x 1\n---\nb: *x\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The alias is unknown in its own document
+        Assert.Contains("x", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that only the first document is used and a later valid document is ignored.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_SecondDocument_IsIgnored()
+    {
+        // Arrange - A valid first document followed by another valid document
+        const string yaml = "tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\nother: 1\n";
+
+        // Act - Load the text
+        var (config, issues) = LoadYaml(yaml);
+
+        // Assert - The first document is the configuration, with no issue from the second
+        Assert.NotNull(config);
+        Assert.Empty(issues);
+        Assert.Contains("a", config.Tools.Keys);
+    }
+
+    /// <summary>
+    ///     Test that a syntax error in a later document fails the load.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_SyntaxErrorInSecondDocument_ReportsError()
+    {
+        // Arrange - A valid first document followed by a malformed one
+        const string yaml = "tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\n[unclosed\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error is at the end of the text
+        Assert.Equal(8, issue.Line);
+    }
+
+    /// <summary>
+    ///     Test that anchors and aliases of scalar values and mappings are resolved.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_AnchorsAndAliases_AreResolved()
+    {
+        // Arrange - A scalar and a mapping that are each reused through an alias
+        const string yaml = """
+            base: &b
+              command: dotnet --version
+              regex: '(?<version>\d+)'
+            tools:
+              dotnet: *b
+              other:
+                command: &c node --version
+                regex: '(?<version>\d+)'
+              third:
+                command: *c
+                regex: '(?<version>\d+)'
+            """;
+
+        // Act - Load the text
+        var (config, issues) = LoadYaml(yaml);
+
+        // Assert - Every tool has the aliased values
+        Assert.NotNull(config);
+        Assert.Single(issues, i => i.Severity == LintSeverity.Warning);
+        Assert.Multiple(
+            () => Assert.Equal("dotnet --version", config.Tools["dotnet"].GetEffectiveCommand("")),
+            () => Assert.Equal("node --version", config.Tools["third"].GetEffectiveCommand("")));
+    }
+
+    /// <summary>
+    ///     Test that a merge key is an ordinary key, not a merge.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_MergeKey_IsNotExpanded()
+    {
+        // Arrange - A tool whose only entry is a merge of an anchored mapping
+        const string yaml = """
+            base: &b
+              command: dotnet --version
+              regex: '(?<version>\d+)'
+            tools:
+              dotnet:
+                <<: *b
+            """;
+
+        // Act - Load the text
+        var (config, issues) = LoadYaml(yaml);
+
+        // Assert - The merge is not expanded, so the tool has neither field and the value is not a scalar
+        Assert.Null(config);
+        Assert.Multiple(
+            () => Assert.Contains(issues, i => i.Description.Contains("must be scalar values")),
+            () => Assert.Contains(issues, i => i.Description.Contains("must have a 'command'")),
+            () => Assert.Contains(issues, i => i.Description.Contains("must have a 'regex'")));
+    }
+
+    /// <summary>
+    ///     Test that scalar values keep the text that was written, whatever their type.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_ScalarValues_KeepWrittenText()
+    {
+        // Arrange - A number, a tilde, and a block scalar as command values
+        const string yaml = "tools:\n  dotnet:\n    command: 123\n    command-win: ~\n    command-linux: |\n      lit\n    regex: '(?<version>1)'\n";
+
+        // Act - Load the text
+        var (config, _) = LoadYaml(yaml);
+
+        // Assert - Each value is its written text
+        Assert.NotNull(config);
+        var tool = config.Tools["dotnet"];
+        Assert.Multiple(
+            () => Assert.Equal("123", tool.GetEffectiveCommand("macos")),
+            () => Assert.Equal("~", tool.GetEffectiveCommand("win")),
+            () => Assert.Equal("lit\n", tool.GetEffectiveCommand("linux")));
+    }
+
+    /// <summary>
+    ///     Test that a document that holds only a marker is not a mapping.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_MarkerOnly_ReportsNonMappingRoot()
+    {
+        // Act - Load a document with only a start marker
+        var (config, issues) = LoadYaml("---\n");
+
+        // Assert - The empty document is not a mapping
+        Assert.Null(config);
+        Assert.Contains(issues, i => i.Description == "Root node must be a YAML mapping");
+    }
+
+    /// <summary>
+    ///     Test that a comment-only file holds no document.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_CommentOnly_ReportsNoDocuments()
+    {
+        // Act - Load a file with only a comment
+        var (config, issues) = LoadYaml("# nothing here\n");
+
+        // Assert - The file has no document
+        Assert.Null(config);
+        Assert.Contains(issues, i => i.Description == "YAML file contains no documents");
+    }
+
+    /// <summary>
+    ///     Test that nesting beyond the fixed limit is a positioned error.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_NestingBeyondLimit_ReportsError()
+    {
+        // Arrange - A value nested 70 levels deep, beyond the fixed limit of 64
+        var yaml = "tools:\n  a:\n    command: " + new string('[', 70) + new string(']', 70) + "\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error names the limit and is on the line of the value
+        Assert.Multiple(
+            () => Assert.Contains("64", issue.Description),
+            () => Assert.Equal(4, issue.Line));
+    }
+
+    /// <summary>
+    ///     Test that nesting far beyond the fixed limit fails cleanly instead of overflowing the stack.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_NestingOneHundredThousandLevels_ReportsErrorWithoutOverflow()
+    {
+        // Arrange - A value nested 100,000 levels deep, which would end the process without a limit
+        const int depth = 100_000;
+        var yaml = "x: " + new string('[', depth) + new string(']', depth) + "\n";
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error is reported like any other
+        Assert.Equal(2, issue.Line);
+    }
+
+    /// <summary>
+    ///     Test that a document whose aliases expand beyond the fixed limit is reported.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_AliasExpansionBeyondLimit_ReportsError()
+    {
+        // Arrange - Seven levels of aliases that each repeat the level below ten times
+        var builder = new StringBuilder("a0: &a0 [x, x, x, x, x, x, x, x, x, x]\n");
+        for (var level = 1; level <= 6; level++)
+        {
+            var below = string.Join(", ", Enumerable.Repeat($"*a{level - 1}", 10));
+            builder.Append(CultureInfo.InvariantCulture, $"a{level}: &a{level} [{below}]\n");
+        }
+
+        // Act - Load the text
+        var issue = LoadSingleParseError(builder.ToString());
+
+        // Assert - The error names the limit of 100,000 nodes
+        Assert.Contains("100000", issue.Description);
     }
 }

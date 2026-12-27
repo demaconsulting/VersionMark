@@ -33,7 +33,7 @@ parts:
       - version-mark/utilities/glob-matcher.md
       - version-mark/utilities/path-helpers.md
       - ots.md
-      - ots/yaml-dot-net.md
+      - ots/sharp-yaml.md
       - ots/microsoft-extensions-file-system-globbing.md
       - ots/dema-consulting-test-results.md
       - ots/help-cards.md
