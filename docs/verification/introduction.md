@@ -38,7 +38,7 @@ It also covers verification evidence for the following Off-The-Shelf (OTS) compo
 - **CanvasNet** - diagram and image rendering tool
 - **FileAssert** - file content assertion tool
 - **LintMark** - Markdown lint and auto-fix tool
-- **Pandoc** - document conversion tool
+- **PrintMark** - Markdown-to-PDF document compilation tool
 - **ReqStream** - requirements traceability tool
 - **ReviewMark** - code review enforcement tool
 - **SarifMark** - SARIF report tool
@@ -47,7 +47,6 @@ It also covers verification evidence for the following Off-The-Shelf (OTS) compo
 - **SonarScanner** - SonarCloud static analysis scanner
 - **SysML2Tools** - SysML2 architecture modeling and diagram rendering tool
 - **TextLint** - spell-checking tool
-- **WeasyPrint** - HTML-to-PDF conversion tool
 - **xUnit** - unit testing framework
 - **YamlLint** - YAML lint and auto-fix tool
 

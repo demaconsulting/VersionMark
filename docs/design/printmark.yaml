@@ -1,0 +1,42 @@
+---
+# VersionMark Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - version-mark.md
+      - version-mark/cli.md
+      - version-mark/cli/program.md
+      - version-mark/cli/context.md
+      - version-mark/cli/help-command.md
+      - version-mark/configuration.md
+      - version-mark/configuration/lint-issue.md
+      - version-mark/configuration/tool-config.md
+      - version-mark/configuration/version-mark-config.md
+      - version-mark/capture.md
+      - version-mark/capture/version-info.md
+      - version-mark/publishing.md
+      - version-mark/publishing/markdown-formatter.md
+      - version-mark/self-test.md
+      - version-mark/self-test/validation.md
+      - version-mark/utilities.md
+      - version-mark/utilities/glob-matcher.md
+      - version-mark/utilities/path-helpers.md
+      - ots.md
+      - ots/yaml-dot-net.md
+      - ots/microsoft-extensions-file-system-globbing.md
+      - ots/dema-consulting-test-results.md
+      - ots/help-cards.md
+      - ots/tools/printmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sysml2tools.md

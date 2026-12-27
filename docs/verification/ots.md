@@ -28,17 +28,18 @@ internal logic and reports results in TRX format. xUnit is treated similarly: th
 `dotnet test` run that executes the VersionMark test suite simultaneously validates that
 xUnit itself is operating correctly.
 
-Tools without a built-in self-validation mode are verified through functional evidence
-produced during the CI document generation pipeline. Pandoc and WeasyPrint fall into this
-category. The CI pipeline generates seven document types — requirements report, design
-document, verification document, user guide, build notes, code quality report, and code
-review report — and FileAssert asserts the content of each generated document. Successful
-FileAssert assertions confirm that Pandoc and WeasyPrint performed their respective
-conversion steps correctly. SonarScanner has no self-validation either: after its `end` step,
-FileAssert asserts that it wrote `.sonarqube/**/report-task.txt` with the identifier of the analysis
-task it submitted to SonarCloud. SbomMark's self-validation covers SBOM generation and package verification;
-the build job additionally runs `sbommark verify` and `sbommark check` on the package it packs, and FileAssert
-asserts that the package carries both the CycloneDX and the SPDX SBOM.
+Tools without a built-in self-validation mode are verified through functional evidence produced during the CI document
+generation pipeline. PrintMark falls into this category. The CI pipeline generates nine document types — build notes,
+code quality report, code review plan, code review report, design document, verification document, user guide,
+requirements document, and trace matrix — and FileAssert asserts the content of each generated document. The
+requirements document and the trace matrix are compiled twice, and the first-pass FileAssert result is the evidence
+that ReqStream consumes. Successful FileAssert assertions confirm that PrintMark
+compiled its documents correctly. SonarScanner has no self-validation either: after its `end` step, FileAssert asserts
+that it wrote `.sonarqube/**/report-task.txt` with the identifier of the analysis task it submitted to SonarCloud.
+SbomMark's self-validation covers SBOM generation, package verification, extraction, and the dependency report; the
+build job additionally runs `sbommark verify`, `sbommark check`, and `sbommark extract` on the package it packs, and
+FileAssert asserts that the package carries both the CycloneDX and the SPDX SBOM and that the extraction wrote one
+standalone file of each format.
 
 DemaConsulting.TestResults is verified through the SelfTest subsystem integration tests
 that exercise TRX and JUnit serialization. Microsoft.Extensions.FileSystemGlobbing is
@@ -61,9 +62,9 @@ For xUnit, evidence is provided by the TRX files produced by `dotnet test` acros
 supported platform matrix (Windows, Linux, macOS × .NET 10, .NET 11), stored at
 `artifacts/validation-{os}-{dotnet}.trx`.
 
-For Pandoc and WeasyPrint, evidence is provided by the FileAssert TRX results that assert
-the content of each of the seven generated document types. These TRX files are captured
-alongside the other self-validation artifacts and confirm that document conversion
+For PrintMark, evidence is provided by the FileAssert TRX results that assert
+the content of each of the generated PDF documents. These TRX files are captured
+alongside the other self-validation artifacts and confirm that document compilation
 completed successfully and produced output matching the expected structure and content. For
 SonarScanner, evidence is provided by the FileAssert TRX results of the build job
 (`artifacts/fileassert-sonarscanner-{os}.trx`). For SbomMark, evidence is also provided by the FileAssert TRX
@@ -89,8 +90,8 @@ self-validation TRX must complete
 with zero failures. Any failure in the TRX output blocks the upgrade until the root cause is
 resolved.
 
-For Pandoc and WeasyPrint, all FileAssert assertions on the seven generated document types
-must pass. A failure in any FileAssert assertion indicates that a conversion step produced
+For PrintMark, all FileAssert assertions on the generated document types
+must pass. A failure in any FileAssert assertion indicates that a compilation step produced
 unexpected output and must be investigated before the upgrade proceeds.
 
 For DemaConsulting.TestResults, Microsoft.Extensions.FileSystemGlobbing, YamlDotNet, and

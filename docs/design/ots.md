@@ -47,7 +47,7 @@ and their requirements and verification evidence are in the `ots/tools/` folders
 - CanvasNet — diagram and image rendering tool
 - FileAssert — document assertion tool
 - LintMark — Markdown lint and auto-fix tool
-- Pandoc — Markdown-to-HTML conversion tool
+- PrintMark — Markdown-to-PDF document compilation tool; see *PrintMark*
 - ReqStream — requirements traceability tool
 - ReviewMark — file review enforcement tool
 - SarifMark — SARIF report conversion tool
@@ -56,7 +56,6 @@ and their requirements and verification evidence are in the `ots/tools/` folders
 - SonarScanner — SonarCloud static analysis scanner
 - SysML2Tools — architecture model validation and diagram rendering tool; see *SysML2Tools OTS Design*
 - TextLint — spell-checking tool
-- WeasyPrint — HTML-to-PDF conversion tool
 - xUnit — unit-testing framework
 - YamlLint — YAML lint and auto-fix tool
 
