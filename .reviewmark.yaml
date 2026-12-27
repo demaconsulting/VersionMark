@@ -355,11 +355,12 @@ reviews:
       - docs/reqstream/ots/tools/xunit.yaml
       - docs/verification/ots/tools/xunit.md
 
-  - id: OTS-Pandoc
-    title: Review that Pandoc Provides Required Functionality
+  - id: OTS-PrintMark
+    title: Review that PrintMark Provides Required Functionality
     paths:
-      - docs/reqstream/ots/tools/pandoc.yaml
-      - docs/verification/ots/tools/pandoc.md
+      - docs/reqstream/ots/tools/printmark.yaml
+      - docs/design/ots/tools/printmark.md
+      - docs/verification/ots/tools/printmark.md
 
   - id: OTS-ReqStream
     title: Review that ReqStream Provides Required Functionality
@@ -384,12 +385,6 @@ reviews:
     paths:
       - docs/reqstream/ots/tools/sonarmark.yaml
       - docs/verification/ots/tools/sonarmark.md
-
-  - id: OTS-WeasyPrint
-    title: Review that WeasyPrint Provides Required Functionality
-    paths:
-      - docs/reqstream/ots/tools/weasyprint.yaml
-      - docs/verification/ots/tools/weasyprint.md
 
   - id: OTS-SysML2Tools
     title: Review that SysML2Tools Provides Required Functionality
@@ -420,6 +415,7 @@ reviews:
     title: Review that SbomMark Provides Required Functionality
     paths:
       - docs/reqstream/ots/tools/sbommark.yaml
+      - docs/design/ots/tools/sbommark.md
       - docs/verification/ots/tools/sbommark.md
 
   - id: OTS-TextLint

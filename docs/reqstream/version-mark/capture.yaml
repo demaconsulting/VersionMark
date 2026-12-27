@@ -50,7 +50,7 @@ sections:
               - Capture_Run_NoToolFilter_CapturesAllConfiguredTools
 
           - id: VersionMark-Capture-DefaultOutput
-            title: The tool shall default output filename to versionmark-<job-id>.json when --output is not specified.
+            title: The tool shall default output filename to `versionmark-<job-id>.json` when --output is not specified.
             justification: |
               Provides a predictable default naming convention that includes the job ID,
               making it easy to identify and organize capture files.

@@ -108,30 +108,24 @@ sections:
           distributable formats and validated before release.
         justification: |
           Design, verification, review, and user-guide documentation authored in
-          Markdown must be converted into distributable formats (HTML for review,
-          PDF for archival and distribution) as part of the release pipeline, and
-          each generated document must be validated to confirm it exists, is
-          well-formed, and contains the expected content, so that a broken
-          conversion step cannot silently ship incomplete or corrupt compliance
-          documentation.
+          Markdown must be compiled into a distributable format (PDF for archival
+          and distribution) as part of the release pipeline, and each generated
+          document must be validated to confirm it exists, is well-formed, and
+          contains the expected content, so that a broken compilation step cannot
+          silently ship incomplete or corrupt compliance documentation.
           This requirement is satisfied by its children: it is a non-atomic (grouping)
           requirement, and verification evidence is carried by each atomic child
           requirement's tests.
         tags: [quality]
         children:
-          - VersionMark-OTS-Pandoc
-          - VersionMark-OTS-WeasyPrint
+          - VersionMark-OTS-PrintMark
           - VersionMark-OTS-FileAssert
-          - VersionMark-OTS-CanvasNet-PandocFilter
           - VersionMark-OTS-CanvasNet-Render
         tests:
-          - Pandoc_BuildNotesHtml
-          - Pandoc_CodeQualityHtml
-          - WeasyPrint_BuildNotesPdf
-          - WeasyPrint_CodeQualityPdf
+          - PrintMark_BuildNotesPdf
+          - PrintMark_DesignPdf
           - FileAssert_VersionDisplay
           - FileAssert_HelpDisplay
-          - CanvasNetTool_PandocFilter
           - CanvasNetTool_RenderPng
 
       - id: VersionMark-Quality-TestInfrastructure
