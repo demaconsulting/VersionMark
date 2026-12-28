@@ -435,6 +435,22 @@ that captures the version number. Examples:
 - **Build metadata**: `(?<version>\d+\.\d+\.\d+[-+][a-zA-Z0-9.]+)` captures
   `1.2.3-beta.1`.
 
+## Strict YAML 1.2 Input
+
+VersionMark reads `.versionmark.yaml` as strict YAML 1.2 with the Core schema, and accepts no relaxed input. The
+following is an error, reported with the file, line, and column of the problem:
+
+- **A second document.** A configuration file is exactly one document, so a second `---` (or a document after a `...`
+  marker) is refused where it starts. A single `---` at the top, and a closing `...`, are fine.
+- **A tag outside the Core schema.** Only `!!null`, `!!bool`, `!!int`, `!!float`, `!!str`, `!!seq`, and `!!map` are
+  allowed. A local tag such as `!foo`, and `!!timestamp`, `!!binary`, `!!set`, or `!!pairs`, are refused.
+- **A Core tag that does not match its value.** A tag never converts text: `!!int abc`, `!!bool yes`,
+  `!!int 1_000`, `!!null x`, or `!!seq` on a mapping are refused. `!!str 123` and `!!int 123` are accepted and the
+  value is kept as written.
+
+A key repeated within one mapping is also an error, and a `<<` merge key is not expanded: it is reported as an unknown
+key, or as a value that is not a scalar.
+
 # Output Formats
 
 ## Capture Output (JSON)

@@ -18,6 +18,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Text.RegularExpressions;
 using SharpYaml;
 using SharpYaml.Events;
 using SharpYaml.Model;
@@ -43,12 +44,14 @@ namespace DemaConsulting.VersionMark.Configuration;
 ///         before it gets here.
 ///     </para>
 ///     <para>
-///         The deserializer reads only the first document and accepts a repeated key, so the whole text is first
-///         read as parsing events (no tree is built): that finds a syntax error anywhere, an alias of an anchor that
-///         its document did not define earlier, and a repeated key in any mapping, which are reported as
-///         <see cref="YamlException"/> with the position of the problem, as the loader has always reported them.
-///         Only the first document is used; later documents are checked but otherwise ignored. The class holds no
-///         state and is thread-safe.
+///         The deserializer reads only the first document, accepts a repeated key, and does not check tags, so the
+///         whole text is first read as parsing events (no tree is built): that finds a syntax error, a second
+///         document (refused as soon as it starts, so a configuration file is exactly one document), an alias of
+///         an anchor that is not defined earlier, a repeated key in any mapping, a tag outside the YAML Core
+///         schema, and a Core tag that does not match the value it is written on (<c>!!int abc</c>). These are
+///         reported as <see cref="YamlException"/> with the position of the problem, as the loader has always
+///         reported them. The input is read as strict YAML 1.2 and is never relaxed or pre-processed. The class
+///         holds no state and is thread-safe.
 ///     </para>
 /// </remarks>
 public sealed partial record VersionMarkConfig
@@ -69,28 +72,48 @@ public sealed partial record VersionMarkConfig
     private const string DuplicateKeyReason = "Duplicate key";
 
     /// <summary>
-    ///     Loads the first document of the text.
+    ///     The reason given for a second document, in the words that the parser itself uses.
+    /// </summary>
+    private const string SecondDocumentReason = "Expected 'StreamEnd', got 'DocumentStart'";
+
+    /// <summary>
+    ///     The tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a configuration may carry.
+    /// </summary>
+    private static readonly HashSet<string> CoreTags = new(StringComparer.Ordinal)
+    {
+        "tag:yaml.org,2002:null",
+        "tag:yaml.org,2002:bool",
+        "tag:yaml.org,2002:int",
+        "tag:yaml.org,2002:float",
+        "tag:yaml.org,2002:str",
+        "tag:yaml.org,2002:seq",
+        "tag:yaml.org,2002:map",
+    };
+
+    /// <summary>
+    ///     Loads the document of the text.
     /// </summary>
     /// <remarks>
     ///     A syntax error anywhere in the text takes precedence over the other failures, because the whole text is
-    ///     read before the first document is used. Stateless and thread-safe.
+    ///     read before the document is used. Stateless and thread-safe.
     /// </remarks>
     /// <param name="yaml">The YAML text. Must not be null.</param>
     /// <returns>
-    ///     The root node of the first document, or null for an empty or comment-only text. A document that holds
+    ///     The root node of the document, or null for an empty or comment-only text. A document that holds
     ///     only a marker (<c>---</c>) is an empty scalar.
     /// </returns>
     /// <exception cref="YamlException">
-    ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth"/> levels, expands
-    ///     aliases beyond <see cref="MaxAliasExpansion"/> nodes, or repeats a key within one mapping; the exception
-    ///     carries the position of the problem.
+    ///     Thrown when the text is not valid YAML, holds more than one document, is nested beyond
+    ///     <see cref="MaxNestingDepth"/> levels, expands aliases beyond <see cref="MaxAliasExpansion"/> nodes,
+    ///     repeats a key within one mapping, or carries a tag outside the YAML Core schema or a Core tag that does
+    ///     not match its value; the exception carries the position of the problem.
     /// </exception>
     private static YamlElement? LoadDocument(string yaml)
     {
         // Read the whole text as events first: this finds what the tree does not check
         CheckEvents(yaml);
 
-        // Build the tree of the first document with the bounded deserializer
+        // Build the tree of the document with the bounded deserializer
         var options = new YamlSerializerOptions
         {
             MaxDepth = MaxNestingDepth,
@@ -105,10 +128,11 @@ public sealed partial record VersionMarkConfig
     ///     Reads the whole text as parsing events and checks everything that the tree would not.
     /// </summary>
     /// <remarks>
-    ///     The checks are made document by document in the order of the text, so the first problem found is the one
-    ///     reported. Anchors belong to one document, so an alias is checked against the anchors of its own document
-    ///     only. An alias is not a <see cref="NodeEvent"/> in SharpYaml, so it is checked explicitly, and an alias
-    ///     used as a mapping key takes part in the repeated-key check as the scalar it stands for. Stateless and
+    ///     The checks are made in the order of the text, so the first problem found is the one reported. A second
+    ///     document is refused as soon as it starts, before its content is read, so a syntax error inside a second
+    ///     document is not the problem reported. An alias is not a <see cref="NodeEvent"/> in SharpYaml, so it is
+    ///     checked explicitly, and an alias used as a mapping key takes part in the repeated-key check as the
+    ///     scalar it stands for. The tag of each node is checked before the node is used as a key. Stateless and
     ///     thread-safe.
     /// </remarks>
     /// <param name="yaml">The YAML text. Must not be null.</param>
@@ -121,15 +145,20 @@ public sealed partial record VersionMarkConfig
 
         // One entry per open collection: the key set of a mapping, or null for a sequence
         var open = new Stack<MappingKeys?>();
+        var documents = 0;
 
         while (parser.MoveNext())
         {
             var current = parser.Current;
 
-            // A document starts afresh: anchors do not carry from one document to the next
-            if (current is DocumentStart)
+            // Only one document is allowed
+            if (current is DocumentStart start)
             {
-                anchors.Clear();
+                if (++documents > 1)
+                {
+                    throw new YamlException(start.Start, start.End, SecondDocumentReason);
+                }
+
                 continue;
             }
 
@@ -144,6 +173,12 @@ public sealed partial record VersionMarkConfig
             if (current is not (NodeEvent or AnchorAlias))
             {
                 continue;
+            }
+
+            // A tag must be in the Core schema and must fit the node that carries it
+            if (current is NodeEvent { Tag: { Length: > 0 } tag } tagged)
+            {
+                CheckTag(tag, tagged);
             }
 
             // An alias must name an anchor that the document defined earlier
@@ -181,6 +216,84 @@ public sealed partial record VersionMarkConfig
             }
         }
     }
+
+    /// <summary>
+    ///     Checks that the tag of a node is in the YAML Core schema and fits the node.
+    /// </summary>
+    /// <remarks>
+    ///     A tag never converts a value: <c>!!int</c>, <c>!!bool</c>, <c>!!float</c>, and <c>!!null</c> are accepted
+    ///     only on a scalar that the Core schema reads as that type (the text of the value is kept as written, as
+    ///     for an untagged scalar), <c>!!seq</c> only on a sequence, <c>!!map</c> only on a mapping, and
+    ///     <c>!!str</c> on any scalar. Any other tag is refused. Stateless and thread-safe.
+    /// </remarks>
+    /// <param name="tag">The resolved tag. Must not be null or empty.</param>
+    /// <param name="node">The node that carries the tag. Must not be null.</param>
+    /// <exception cref="YamlException">Thrown when the tag is not allowed on the node.</exception>
+    private static void CheckTag(string tag, NodeEvent node)
+    {
+        if (!CoreTags.Contains(tag))
+        {
+            throw new YamlException(node.Start, node.End, $"Encountered an unresolved tag '{tag}'");
+        }
+
+        var fits = node switch
+        {
+            Scalar scalar => ScalarFitsTag(tag, scalar.Value ?? string.Empty),
+            MappingStart => tag == "tag:yaml.org,2002:map",
+            SequenceStart => tag == "tag:yaml.org,2002:seq",
+            _ => true,
+        };
+
+        if (!fits)
+        {
+            throw new YamlException(node.Start, node.End, $"The tag '{tag}' does not match the value");
+        }
+    }
+
+    /// <summary>
+    ///     Tells whether the text of a scalar is a value of the type that a Core tag names.
+    /// </summary>
+    /// <remarks>
+    ///     The patterns are those of the Core schema of YAML 1.2. A float may be written as an integer. Stateless
+    ///     and thread-safe.
+    /// </remarks>
+    /// <param name="tag">The Core tag.</param>
+    /// <param name="text">The text of the scalar.</param>
+    /// <returns><see langword="true"/> when the tag fits the text.</returns>
+    private static bool ScalarFitsTag(string tag, string text) =>
+        tag switch
+        {
+            "tag:yaml.org,2002:str" => true,
+            "tag:yaml.org,2002:null" => CoreNullRegex().IsMatch(text),
+            "tag:yaml.org,2002:bool" => CoreBoolRegex().IsMatch(text),
+            "tag:yaml.org,2002:int" => CoreIntRegex().IsMatch(text),
+            "tag:yaml.org,2002:float" => CoreFloatRegex().IsMatch(text),
+            _ => false,
+        };
+
+    /// <summary>
+    ///     The Core schema text of a null.
+    /// </summary>
+    [GeneratedRegex(@"^(|~|null|Null|NULL)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreNullRegex();
+
+    /// <summary>
+    ///     The Core schema text of a boolean.
+    /// </summary>
+    [GeneratedRegex(@"^(true|True|TRUE|false|False|FALSE)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreBoolRegex();
+
+    /// <summary>
+    ///     The Core schema text of an integer: decimal, octal (<c>0o</c>), or hexadecimal (<c>0x</c>).
+    /// </summary>
+    [GeneratedRegex(@"^([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreIntRegex();
+
+    /// <summary>
+    ///     The Core schema text of a float, including infinity and not-a-number.
+    /// </summary>
+    [GeneratedRegex(@"^([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreFloatRegex();
 
     /// <summary>
     ///     Describes a YAML failure for a message shown to the user.

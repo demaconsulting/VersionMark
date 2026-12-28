@@ -89,5 +89,7 @@ sections:
               - configuration
             children:
               - VersionMark-Load-YamlParsing
+              - VersionMark-Load-SingleDocument
+              - VersionMark-Load-YamlTags
             tests:
               - Configuration_ReadFromFile_InvalidYaml_ThrowsArgumentException

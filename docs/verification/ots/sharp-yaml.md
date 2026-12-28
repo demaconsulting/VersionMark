@@ -53,6 +53,12 @@ the repeat is plain, quoted, or written through an alias. This scenario is verif
 scenario is verified by `VersionMarkConfig_Load_UnknownAlias_ReportsError` (requirement
 `VersionMark-OTS-SharpYaml-SourcePositions`).
 
+**SharpYaml_RefusesSecondDocumentAndBadTags**: A second document and a tag that is outside the Core schema or does
+not fit its value fail with a reason and the position of the problem, because SharpYaml's tree loader ignores the
+former and does not check the latter. These scenarios are verified by
+`VersionMarkConfig_Load_SecondDocument_ReportsError`, `VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError`, and
+`VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError` (requirement `VersionMark-OTS-SharpYaml-SourcePositions`).
+
 **SharpYaml_RefusesNestingBeyondLimit**: A value nested 70 levels deep, with the nesting limit of 64, fails with a
 reason that names the limit, on the line of the value; a value nested 100,000 levels deep fails the same way and the
 test process survives. These scenarios are verified by `VersionMarkConfig_Load_NestingBeyondLimit_ReportsError` and
