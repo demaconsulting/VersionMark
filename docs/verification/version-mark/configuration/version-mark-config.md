@@ -175,14 +175,29 @@ mapping, plain or quoted, is an error at the second occurrence. This scenario is
 alias by `VersionMarkConfig_Load_DuplicateKeyThroughAlias_ReportsError`.
 
 **VersionMarkConfig_Load_UnknownAlias_ReportsError**: An alias of an anchor that is not
-defined is an error at the alias, and an anchor does not carry into the next document. This
-scenario is tested by `VersionMarkConfig_Load_UnknownAlias_ReportsError` and
-`VersionMarkConfig_Load_AliasAcrossDocuments_ReportsError`.
+defined is an error at the alias. This scenario is tested by
+`VersionMarkConfig_Load_UnknownAlias_ReportsError`.
 
-**VersionMarkConfig_Load_SecondDocument_IsIgnored**: Only the first document is used, and
-a syntax error in a later document fails the load. This scenario is tested by
-`VersionMarkConfig_Load_SecondDocument_IsIgnored` and
-`VersionMarkConfig_Load_SyntaxErrorInSecondDocument_ReportsError`.
+**VersionMarkConfig_Load_SecondDocument_ReportsError**: A second document, whether valid,
+empty, malformed, or aliasing an anchor of the first, is an error at the place where it
+starts, and a document end marker alone does not make a second document. This scenario is
+tested by `VersionMarkConfig_Load_SecondDocument_ReportsError` and
+`VersionMarkConfig_Load_DocumentEndMarker_IsOneDocument`.
+
+**VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError**: A tag that the YAML Core
+schema does not define (`!foo`, `!!timestamp`, `!!binary`, `!!set`, `!!pairs`) is an error that
+names the tag, at the tagged node. This scenario is tested by
+`VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError`.
+
+**VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError**: A Core tag on a value that
+is not of that type (`!!int abc`, `!!bool yes`, `!!int 1_000`, `!!null x`, `!!seq` on a
+mapping, and so on) is an error at the value, so a tag never converts text. This scenario is
+tested by `VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError`.
+
+**VersionMarkConfig_Load_CoreTagMatchingValue_KeepsWrittenText**: A Core tag on a value that
+fits it is accepted and the text is kept as written. This scenario is tested by
+`VersionMarkConfig_Load_CoreTagMatchingValue_KeepsWrittenText` and
+`VersionMarkConfig_Load_CoreTagsOnCollectionsAndKeys_AreAccepted`.
 
 **VersionMarkConfig_Load_AnchorsAndAliases_AreResolved**: Anchored scalars and mappings
 are reused through aliases. This scenario is tested by

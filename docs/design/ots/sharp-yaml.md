@@ -19,7 +19,8 @@ and cannot be caught). It is a runtime dependency that ships with the tool.
 - The `Scalar`, `MappingStart`, and `SequenceStart` events of a node to obtain the zero-based start `Mark` (line and
   column) of each node for lint issue locations
 - `Parser.CreateParser(TextReader, int)` and its events to read the whole text with the same nesting limit, without
-  building a tree, to find a repeated key, an alias of an unknown anchor, and a syntax error in any document
+  building a tree, to find a repeated key, an alias of an unknown anchor, a second document, a tag that is not in the
+  Core schema or does not fit its node, and a syntax error
 - `YamlException` (`Reason` and `Start`) to catch every parse failure, including the ones that the loader raises
   itself, and convert it to an error-level `LintIssue`
 
@@ -41,12 +42,15 @@ type appears in a public signature.
    deserializer, and the alias expansion limit is 100,000 nodes; both are stated explicitly because a fresh
    `YamlSerializerOptions` means the defaults of the library. The nesting limit is the only protection between a
    hostile file and a stack overflow.
-3. `Deserialize` reads the first document and ignores the rest, even a malformed one, and it accepts a repeated key.
-   The loader therefore reads the whole text as events first: a syntax error in any document fails the load, an alias
-   must name an anchor defined earlier in its own document, and a repeated key in any mapping is refused with the
+3. `Deserialize` reads the first document and ignores the rest, accepts a repeated key, and does not check tags.
+   The loader therefore reads the whole text as events first, as strict YAML 1.2 with the Core schema: a second
+   document is refused where it starts (`Expected 'StreamEnd', got 'DocumentStart'`), a syntax error fails the load,
+   an alias must name an anchor defined earlier, and a repeated key in any mapping is refused with the
    position of the second occurrence (keys are compared by their text, plain or quoted, an alias of a scalar key
-   included; an alias is not a `NodeEvent` in SharpYaml, so it is checked explicitly). Only the first document is
-   used.
+   included; an alias is not a `NodeEvent` in SharpYaml, so it is checked explicitly). A tag outside the Core schema
+   (`tag:yaml.org,2002:null`, `bool`, `int`, `float`, `str`, `seq`, `map`) is refused as unresolved, and a Core tag
+   must fit the node it is on (`!!int` only on text that is a Core integer, `!!seq` only on a sequence, and so on), so
+   a tag never converts a value. The text of a scalar is always kept as written.
 4. A `YamlException` is converted to an error `LintIssue` using its `Start` for the location and its `Reason` for the
    text. The `Reason` is used rather than the message because the message starts with a position of its own.
 5. The document root is expected to be a `YamlMapping`. Each key is read as a `YamlValue` and its written text is

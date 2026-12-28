@@ -26,10 +26,12 @@ configuration file. Performs the following steps:
 
 1. Checks file existence; adds an error issue if absent.
 2. Reads the file as text and parses the YAML with SharpYaml (see *SharpYaml*): the whole text is read as parsing
-   events first, so that a syntax error in any document, an alias of an unknown anchor, and a repeated key are
-   captured as error-level issues with source location, and the first document is then built as a node tree with
-   a nesting limit of 64 levels and an alias expansion limit of 100,000 nodes. Only the first document is used;
-   a file with no document is an error. This part of the unit is in `VersionMarkConfig.Yaml.cs`.
+   events first, so that a syntax error, a second document (refused where it starts), an alias of an unknown anchor, a
+   repeated key, a tag outside the YAML Core schema, and a Core tag that does not match its value are captured as
+   error-level issues with source location, and the document is then built as a node tree with
+   a nesting limit of 64 levels and an alias expansion limit of 100,000 nodes. The input is read as strict YAML 1.2
+   with no relaxation: a file with more than one document, or with no document, is an error. This part of the unit
+   is in `VersionMarkConfig.Yaml.cs`.
 3. Validates the root node is a mapping and locates the `tools` key.
 4. Iterates all tool entries, calling the private `ValidateTool` for each.
 5. Validates at least one tool is present.
@@ -79,6 +81,8 @@ error messages that identify which tool's version could not be extracted. Throws
 | --- | --- |
 | File does not exist | Error `LintIssue` added; `Config` returns null |
 | YAML parse error | Error `LintIssue` with source location; parse stops |
+| More than one YAML document | Error `LintIssue` at the second document; parse stops |
+| YAML tag outside Core schema, or Core tag not matching its value | Error `LintIssue` at the tagged node; parse stops |
 | YAML nested too deep, or aliases expanding too far | Error `LintIssue` with source location |
 | Root node is not a mapping | Error `LintIssue`; `Config` returns null |
 | Missing `tools` key | Error `LintIssue`; `Config` returns null |

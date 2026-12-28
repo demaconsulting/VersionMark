@@ -42,6 +42,9 @@ sections:
               - VersionMarkConfig_Load_DuplicateKey_ReportsPositionOfSecond
               - VersionMarkConfig_Load_DuplicateKeyThroughAlias_ReportsError
               - VersionMarkConfig_Load_UnknownAlias_ReportsError
+              - VersionMarkConfig_Load_SecondDocument_ReportsError
+              - VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError
+              - VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError
 
           - id: VersionMark-OTS-SharpYaml-Limits
             title: >-

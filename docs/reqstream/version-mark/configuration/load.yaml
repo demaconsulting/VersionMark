@@ -26,6 +26,34 @@ sections:
                 tests:
                   - VersionMarkConfig_Load_InvalidYaml_ReturnsNullConfig
 
+              - id: VersionMark-Load-SingleDocument
+                title: The tool shall report an error when the configuration file contains more than one YAML document.
+                justification: |
+                  A configuration file is exactly one document, and the tool reads strict YAML 1.2. A
+                  second document would otherwise be read and silently ignored, so a misplaced `---` could
+                  hide part of the configuration. The error is at the start of the second document.
+                tags:
+                  - configuration
+                tests:
+                  - VersionMarkConfig_Load_SecondDocument_ReportsError
+                  - VersionMarkConfig_Load_DocumentEndMarker_IsOneDocument
+
+              - id: VersionMark-Load-YamlTags
+                title: >-
+                  The tool shall report an error when the configuration file carries a YAML tag outside the Core
+                  schema, or a Core tag that does not match the value it is written on.
+                justification: |
+                  The tool reads strict YAML 1.2 with the Core schema, and a tag never converts a value. A tag such as
+                  `!!int` on plain text, or a tag the Core schema does not define (`!!timestamp`, `!foo`), would
+                  otherwise be accepted and its raw text used. The error names the tag and is at the tagged node.
+                tags:
+                  - configuration
+                tests:
+                  - VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError
+                  - VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError
+                  - VersionMarkConfig_Load_CoreTagMatchingValue_KeepsWrittenText
+                  - VersionMarkConfig_Load_CoreTagsOnCollectionsAndKeys_AreAccepted
+
               - id: VersionMark-Load-RootMapping
                 title: The tool shall report an error when the root node of the configuration file is not a YAML mapping.
                 justification: |

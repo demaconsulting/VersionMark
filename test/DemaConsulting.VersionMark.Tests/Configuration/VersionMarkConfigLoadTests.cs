@@ -901,53 +901,150 @@ public class VersionMarkConfigLoadTests
     }
 
     /// <summary>
-    ///     Test that an anchor does not carry from one document to the next.
+    ///     Test that a second document is an error at the place where it starts, whatever it holds.
     /// </summary>
-    [Fact]
-    public void VersionMarkConfig_Load_AliasAcrossDocuments_ReportsError()
+    [Theory]
+    [InlineData("tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\nother: 1\n", 6, 2)]
+    [InlineData("tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n...\n---\nother: 1\n", 7, 2)]
+    [InlineData("tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\n", 6, 2)]
+    [InlineData("---\ntools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\n[unclosed\n", 7, 2)]
+    [InlineData("a: &x 1\n---\nb: *x\n", 3, 2)]
+    public void VersionMarkConfig_Load_SecondDocument_ReportsError(string yaml, int line, int column)
     {
-        // Arrange - An anchor in the first document and an alias of it in the second
-        const string yaml = "a: &x 1\n---\nb: *x\n";
-
-        // Act - Load the text
+        // Act - Load text that holds a second document: valid, empty, malformed, or aliasing the first
         var issue = LoadSingleParseError(yaml);
 
-        // Assert - The alias is unknown in its own document
-        Assert.Contains("x", issue.Description);
+        // Assert - The error is at the start of the second document, before its content is read
+        Assert.Multiple(
+            () => Assert.Contains("Expected 'StreamEnd', got 'DocumentStart'", issue.Description),
+            () => Assert.Equal(line, issue.Line),
+            () => Assert.Equal(column, issue.Column));
     }
 
     /// <summary>
-    ///     Test that only the first document is used and a later valid document is ignored.
+    ///     Test that a document end marker does not make a second document.
     /// </summary>
     [Fact]
-    public void VersionMarkConfig_Load_SecondDocument_IsIgnored()
+    public void VersionMarkConfig_Load_DocumentEndMarker_IsOneDocument()
     {
-        // Arrange - A valid first document followed by another valid document
-        const string yaml = "tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\nother: 1\n";
+        // Arrange - One document with an explicit start and end marker
+        const string yaml = "---\ntools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n...\n";
 
         // Act - Load the text
         var (config, issues) = LoadYaml(yaml);
 
-        // Assert - The first document is the configuration, with no issue from the second
+        // Assert - The document is the configuration
         Assert.NotNull(config);
         Assert.Empty(issues);
-        Assert.Contains("a", config.Tools.Keys);
     }
 
     /// <summary>
-    ///     Test that a syntax error in a later document fails the load.
+    ///     Test that a tag outside the YAML Core schema is an error at the tagged node.
     /// </summary>
-    [Fact]
-    public void VersionMarkConfig_Load_SyntaxErrorInSecondDocument_ReportsError()
+    [Theory]
+    [InlineData("tools:\n  a:\n    command: !foo x\n    regex: '(?<version>1)'\n", "!foo", 4, 15)]
+    [InlineData("tools:\n  a:\n    command: !!timestamp 2001-01-01\n    regex: '(?<version>1)'\n", "tag:yaml.org,2002:timestamp", 4, 15)]
+    [InlineData("tools:\n  a:\n    command: !!binary aGk=\n    regex: '(?<version>1)'\n", "tag:yaml.org,2002:binary", 4, 15)]
+    [InlineData("tools:\n  a:\n    command: !!set {x}\n    regex: '(?<version>1)'\n", "tag:yaml.org,2002:set", 4, 15)]
+    [InlineData("tools: !custom\n  a:\n    command: x\n    regex: '(?<version>1)'\n", "!custom", 2, 9)]
+    [InlineData("!!pairs\ntools: {}\n", "tag:yaml.org,2002:pairs", 2, 2)]
+    public void VersionMarkConfig_Load_TagOutsideCoreSchema_ReportsError(string yaml, string tag, int line, int column)
     {
-        // Arrange - A valid first document followed by a malformed one
-        const string yaml = "tools:\n  a:\n    command: x\n    regex: '(?<version>1)'\n---\n[unclosed\n";
+        // Act - Load text with a tag that the Core schema does not define
+        var issue = LoadSingleParseError(yaml);
+
+        // Assert - The error names the tag and is at the tagged node
+        Assert.Multiple(
+            () => Assert.Contains($"Encountered an unresolved tag '{tag}'", issue.Description),
+            () => Assert.Equal(line, issue.Line),
+            () => Assert.Equal(column, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that a Core tag that does not match its value is an error, so a tag never converts a value.
+    /// </summary>
+    [Theory]
+    [InlineData("!!int abc")]
+    [InlineData("!!int 1_000")]
+    [InlineData("!!int 0b11")]
+    [InlineData("!!int 1:30")]
+    [InlineData("!!int ''")]
+    [InlineData("!!int 1.5")]
+    [InlineData("!!bool yes")]
+    [InlineData("!!bool on")]
+    [InlineData("!!bool 'tRuE'")]
+    [InlineData("!!float 1_0.5")]
+    [InlineData("!!float abc")]
+    [InlineData("!!null x")]
+    [InlineData("!!seq x")]
+    [InlineData("!!map x")]
+    [InlineData("!!seq {a: b}")]
+    [InlineData("!!map [a]")]
+    public void VersionMarkConfig_Load_CoreTagNotMatchingValue_ReportsError(string value)
+    {
+        // Arrange - A command value with a Core tag that its text does not fit
+        var yaml = $"tools:\n  a:\n    command: {value}\n    regex: '(?<version>1)'\n";
 
         // Act - Load the text
         var issue = LoadSingleParseError(yaml);
 
-        // Assert - The error is at the end of the text
-        Assert.Equal(8, issue.Line);
+        // Assert - The error says that the tag does not match, and is at the value
+        Assert.Multiple(
+            () => Assert.Contains("does not match the value", issue.Description),
+            () => Assert.Equal(4, issue.Line),
+            () => Assert.Equal(15, issue.Column));
+    }
+
+    /// <summary>
+    ///     Test that a Core tag on a value that fits it is accepted and the written text is kept.
+    /// </summary>
+    [Theory]
+    [InlineData("!!str 123", "123")]
+    [InlineData("!!str true", "true")]
+    [InlineData("!!str", "")]
+    [InlineData("!!int 123", "123")]
+    [InlineData("!!int 0x1F", "0x1F")]
+    [InlineData("!!int '42'", "42")]
+    [InlineData("!!bool true", "true")]
+    [InlineData("!!bool FALSE", "FALSE")]
+    [InlineData("!!float 1.5e3", "1.5e3")]
+    [InlineData("!!float 12", "12")]
+    [InlineData("!!float .inf", ".inf")]
+    [InlineData("!!null ~", "~")]
+    [InlineData("!!null", "")]
+    public void VersionMarkConfig_Load_CoreTagMatchingValue_KeepsWrittenText(string value, string expected)
+    {
+        // Arrange - A command value with a Core tag that its text fits
+        var yaml = $"tools:\n  a:\n    command: {value}\n    regex: '(?<version>1)'\n";
+
+        // Act - Load the text; an empty value is refused by the tool's own check, so give a second command
+        var (config, issues) = LoadYaml(yaml + $"    command-win: x\n");
+
+        // Assert - The tag raised no parse error and did not convert the text
+        Assert.DoesNotContain(issues, i => i.Description.StartsWith("Failed to parse YAML file", StringComparison.Ordinal));
+        if (expected.Length > 0)
+        {
+            Assert.NotNull(config);
+            Assert.Equal(expected, config.Tools["a"].GetEffectiveCommand("linux"));
+        }
+    }
+
+    /// <summary>
+    ///     Test that a Core collection tag on a collection that fits it, and a tag on a key, are accepted.
+    /// </summary>
+    [Fact]
+    public void VersionMarkConfig_Load_CoreTagsOnCollectionsAndKeys_AreAccepted()
+    {
+        // Arrange - Tags that fit: a mapping, a string key, and a sequence value
+        const string yaml = "!!map\ntools: !!map\n  !!str a: !!map\n    command: x\n    regex: '(?<version>1)'\n    extra: !!seq [1]\n";
+
+        // Act - Load the text
+        var (config, issues) = LoadYaml(yaml);
+
+        // Assert - Only the sequence value, which a tool may not hold, is reported
+        Assert.Null(config);
+        Assert.DoesNotContain(issues, i => i.Description.StartsWith("Failed to parse YAML file", StringComparison.Ordinal));
+        Assert.Contains(issues, i => i.Description.Contains("must be scalar values"));
     }
 
     /// <summary>
