@@ -30,11 +30,11 @@ deserializer, which would make the loader reflection-dependent and hide node pos
 
 ### Integration Pattern
 
-SharpYaml is consumed as an exact-pin package reference of the tool. `VersionMarkConfig` is the only unit that uses
-it, in its `VersionMarkConfig.Yaml.cs` part: each `Load` reads the configuration text as events once, to find what
-the tree does not check, and then builds the tree with the bounded deserializer, and the rest of `VersionMarkConfig`
-reads the nodes by hand. No state is shared between loads and nothing needs disposal or initialization. No SharpYaml
-type appears in a public signature.
+SharpYaml is consumed as a package reference of the tool, at a plain (minimum) version. `VersionMarkConfig` is the only
+unit that uses it, in its `VersionMarkConfig.Yaml.cs` part: each `Load` reads the configuration text as events once, to
+find what the tree does not check, and then builds the tree with the bounded deserializer, and the rest of
+`VersionMarkConfig` reads the nodes by hand. No state is shared between loads and nothing needs disposal or
+initialization. No SharpYaml type appears in a public signature.
 
 1. The file is decoded with `File.ReadAllText` (UTF-8, byte-order mark honored, an undecodable byte replaced). A
    missing file or an I/O failure is caught before SharpYaml is invoked and returned as an error `LintIssue`.
@@ -59,7 +59,7 @@ type appears in a public signature.
 6. Marks count from zero; the loader converts them to the line and column of its issues in one place, keeping the
    offset that the issues of the tool have always had.
 
-The package version is an exact pin because the behavior that the loader relies on (the limits, the reasons and
-positions of errors) can change between releases. An upgrade is a deliberate change that, in the same change, reviews
-the license in the package SBOM and the license conclusion of the project file, and updates this design, the OTS
-requirements, and the verification evidence.
+The package version is a plain (minimum) version, not a pin, although the behavior that the loader relies on (the
+limits, the reasons and positions of errors) can change between releases. The Configuration tests record that
+behavior, so an upgrade that changes it fails them first and is then handled in the same change that reviews the
+license in the package SBOM and updates this design, the OTS requirements, and the verification evidence.

@@ -11,8 +11,8 @@ transitive evidence from the Configuration unit tests rather than by a dedicated
 real YAML text with the real library, and each scenario below names a specific test whose outcome can only be
 correct if the library behaves as required. SharpYaml is not mocked anywhere in the tests. A passing run of those
 tests across all supported OS and .NET version matrix combinations confirms that SharpYaml is functioning correctly
-in each environment, and satisfies all three requirements. The version is an exact pin, so an upgrade is a
-deliberate change that re-runs these tests and reviews the evidence below.
+in each environment, and satisfies all three requirements. The version is a plain (minimum) version, so an upgrade
+that changes a behavior fails these tests first and is then reviewed against the evidence below.
 
 ### Test Scenarios
 
