@@ -72,6 +72,7 @@ sections:
               - publish
             children:
               - VersionMark-VersionInfo-Load
+              - VersionMark-VersionInfo-ReadBom
               - VersionMark-Formatter-JobId
             tests:
               - Publishing_Format_MultipleCaptureFiles_ProducesConsolidatedReport

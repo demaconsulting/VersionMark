@@ -374,7 +374,7 @@ internal static class Program
 
             // Create the folder of the report file when it does not exist, then write the file
             PathHelpers.CreateParentDirectory(context.ReportFile);
-            File.WriteAllText(context.ReportFile, markdown, System.Text.Encoding.UTF8);
+            File.WriteAllText(context.ReportFile, markdown, PathHelpers.Utf8NoBom);
 
             context.WriteLine("");
             context.WriteLine($"Report successfully written to {context.ReportFile}");

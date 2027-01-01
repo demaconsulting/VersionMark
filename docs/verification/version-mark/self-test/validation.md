@@ -48,6 +48,10 @@ file after the folder is created, with exit code 0. This scenario is tested by
 `Error: Failed to write results file:` with exit code 1. This scenario is tested by
 `SelfTest_Run_ResultsFolderIsFile_ReportsError`.
 
+**SelfTest_Run_WithResultsFlag_WritesResultsFileWithoutByteOrderMark**: The TRX and JUnit XML results files do not
+start with the `EF BB BF` byte order mark. This scenario is tested by
+`SelfTest_Run_WithResultsFlag_WritesResultsFileWithoutByteOrderMark`.
+
 **SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth**: With a value longer than 50 characters, the header, the
 separator, and every row of the information table have the same width. This scenario is tested by
 `SelfTest_WriteInformationTable_LongValue_AllLinesSameWidth`.

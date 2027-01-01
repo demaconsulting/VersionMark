@@ -99,6 +99,10 @@ tested by `VersionMark_OutputFiles_MissingFolder_CreatesFolders`,
 `VersionMark_LogFlag_FolderCannotBeCreated_ReportsError`, and
 `VersionMark_ResultsFlag_FolderCannotBeCreated_ReportsError`.
 
+**VersionMark-OutputEncoding**: Run capture, publish, and validate with `--log` and `--results`, and assert that the
+capture, the report, the log, and the results file are not empty and do not start with the `EF BB BF` byte order
+mark. This scenario is tested by `VersionMark_OutputFiles_AreWrittenWithoutByteOrderMark`.
+
 **VersionMark-MultiPlatform**: Each of the above scenarios (VersionMark-Validate-Full,
 VersionMark-CapturePublishCycle, VersionMark-CLI-ErrorHandling, VersionMark-HelpTopics, and
 VersionMark-HelpExamples) is repeated on

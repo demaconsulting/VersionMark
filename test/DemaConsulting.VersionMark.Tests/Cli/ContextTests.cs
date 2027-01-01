@@ -210,6 +210,37 @@ public class ContextTests
     }
 
     /// <summary>
+    ///     Test that the log file is written as UTF-8 without a byte order mark.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_WritesLogWithoutByteOrderMark()
+    {
+        // Arrange
+        var logFile = Path.GetTempFileName();
+        try
+        {
+            // Act
+            using (var context = Context.Create(["--log", logFile]))
+            {
+                context.WriteLine("Test message é");
+            }
+
+            // Assert: the log starts with its text, not EF BB BF, and is still UTF-8
+            var bytes = File.ReadAllBytes(logFile);
+            Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                "The log file must not start with a UTF-8 byte order mark");
+            Assert.Contains("Test message é", File.ReadAllText(logFile));
+        }
+        finally
+        {
+            if (File.Exists(logFile))
+            {
+                File.Delete(logFile);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test creating a context with an unknown argument throws exception.
     /// </summary>
     [Fact]

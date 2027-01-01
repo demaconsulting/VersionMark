@@ -207,3 +207,21 @@ sections:
           - VersionMark_OutputFiles_MissingFolder_CreatesFolders
           - VersionMark_LogFlag_FolderCannotBeCreated_ReportsError
           - VersionMark_ResultsFlag_FolderCannotBeCreated_ReportsError
+
+      - id: VersionMark-System-OutputEncoding
+        title: >-
+          The tool shall write every output file (capture, report, log, and results) as UTF-8 without a
+          byte order mark, and shall still read captures that start with one.
+        justification: |
+          RFC 8259 section 8.1 forbids a byte order mark at the start of a JSON text, and strict readers
+          such as the variable file of SbomMark reject a capture that has one. Captures written by
+          VersionMark 2.1.1 and earlier start with a byte order mark and must keep working.
+        tags: [system]
+        children:
+          - VersionMark-VersionInfo-Utf8NoBom
+          - VersionMark-VersionInfo-ReadBom
+          - VersionMark-Context-LogEncoding
+          - VersionMark-Program-RunPublish
+          - VersionMark-Validation-WriteResults
+        tests:
+          - VersionMark_OutputFiles_AreWrittenWithoutByteOrderMark

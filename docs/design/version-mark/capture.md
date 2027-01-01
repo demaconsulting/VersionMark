@@ -17,7 +17,7 @@ disk.
 
 - *Type*: In-process .NET public API (instance method).
 - *Role*: Provider.
-- *Contract*: Serializes the record to indented JSON using UTF-8 encoding and writes it to
+- *Contract*: Serializes the record to indented JSON and writes it as UTF-8 without a byte order mark to
   `path`. Non-`InvalidOperationException` errors are caught and re-thrown as
   `InvalidOperationException` with context.
 - *Constraints*: Overwrites the file if it already exists. Creates the folder of `path` when it
@@ -28,7 +28,7 @@ disk.
 
 - *Type*: In-process .NET public API (static method).
 - *Role*: Provider.
-- *Contract*: Checks file existence, reads the file as UTF-8, deserializes via
+- *Contract*: Checks file existence, reads the file as UTF-8 (a leading byte order mark is skipped), deserializes via
   `JsonSerializer.Deserialize<VersionInfo>`, and validates the result is not null.
 - *Constraints*: Throws `ArgumentException` if the file does not exist, the JSON is
   invalid, or deserialization produces a null result.

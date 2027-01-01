@@ -50,14 +50,13 @@ SharpYaml, reports them itself; VersionMark makes no network calls. Stateless; n
 the configuration via `VersionMarkConfig.Load`, reports lint issues, calls
 `VersionMarkConfig.FindVersions`, and saves the result with `VersionInfo.SaveToFile`.
 
-**`RunPublish(Context context)` (private static)** — Validates required arguments
-(`--report`), resolves capture files via `GlobMatcher.FindMatchingFiles`, loads each with
-`VersionInfo.LoadFromFile`, generates the report with `MarkdownFormatter.Format`, creates the
-folder of the report file with `PathHelpers.CreateParentDirectory` when it does not exist, and
-writes the report file. `RunCapture` and `RunPublish` catch every failure for which
-`IsExpectedError` returns true (including `IOException` and `UnauthorizedAccessException` from
-creating the output folder) and report it with `context.WriteError`, so `--silent` and `--log`
-apply to it and the exit code is 1.
+**`RunPublish(Context context)` (private static)** — Validates required arguments (`--report`), resolves capture files
+via `GlobMatcher.FindMatchingFiles`, loads each with `VersionInfo.LoadFromFile`, generates the report with
+`MarkdownFormatter.Format`, creates the folder of the report file with `PathHelpers.CreateParentDirectory` when it does
+not exist, and writes the report file as UTF-8 without a byte order mark (`PathHelpers.Utf8NoBom`). `RunCapture` and
+`RunPublish` catch every failure for which `IsExpectedError` returns true (including `IOException` and
+`UnauthorizedAccessException` from creating the output folder) and report it with `context.WriteError`, so `--silent`
+and `--log` apply to it and the exit code is 1.
 
 **`RunLint(Context context)` (private static)** — Resolves the configuration file path
 (defaulting to `.versionmark.yaml` when `context.LintFile` is null), calls

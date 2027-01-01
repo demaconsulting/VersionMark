@@ -56,7 +56,7 @@ public sealed record VersionInfo(string JobId, Dictionary<string, string> Versio
 
             // Create the folder of the output file when it does not exist, then write the file
             PathHelpers.CreateParentDirectory(filePath);
-            File.WriteAllText(filePath, json, System.Text.Encoding.UTF8);
+            File.WriteAllText(filePath, json, PathHelpers.Utf8NoBom);
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {

@@ -11,13 +11,17 @@ resolved combined path remains within the specified base directory before return
 file paths inside isolated temporary directories for self-validation tests.
 `PathHelpers.CreateParentDirectory` creates the missing folder of every output file the tool
 writes (log file, results file, captured versions, and report) before it is written.
+`PathHelpers.Utf8NoBom` is the UTF-8 encoding, without a byte order mark, that the tool uses to write every one of
+those files: `Encoding.UTF8` would emit the `EF BB BF` preamble, which RFC 8259 section 8.1 forbids at the start of a
+JSON text. Files are read with the default UTF-8 decoding, which skips a byte order mark, so files written by
+VersionMark 2.1.1 and earlier still load.
 
 **Note**: `Path.GetFullPath` normalizes `.`/`..` segments but does not resolve symlinks
 or reparse points, so this check guards against string-level traversal only.
 
 #### Data Model
 
-`PathHelpers` is a static class with no instance state.
+`PathHelpers` is a static class with no instance state, apart from the read-only `Utf8NoBom` encoding.
 
 #### Key Methods
 
@@ -69,4 +73,5 @@ folder, which already exists.
   construct paths inside temporary directories, using a `Guid`-based relative name under
   `Path.GetTempPath()`.
 - `Context.OpenLogFile`, `VersionInfo.SaveToFile`, `Program.RunPublish`, and
-  `Validation.WriteResultsFile` — call `CreateParentDirectory` before writing their output file.
+  `Validation.WriteResultsFile` — call `CreateParentDirectory` before writing their output file, and write it with
+  `Utf8NoBom`.

@@ -185,6 +185,51 @@ public class CaptureTests
     }
 
     /// <summary>
+    ///     Test that a capture written by the full capture pipeline is UTF-8 without a byte order mark.
+    /// </summary>
+    [Fact]
+    public void Capture_Run_WritesCaptureWithoutByteOrderMark()
+    {
+        // Arrange - Set up temp directory with config
+        var currentDir = Directory.GetCurrentDirectory();
+        var tempDir = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            File.WriteAllText(
+                PathHelpers.SafePathCombine(tempDir, ".versionmark.yaml"),
+                """
+                tools:
+                  dotnet:
+                    command: dotnet --version
+                    regex: '(?<version>\d+\.\d+\.\d+)'
+                """);
+            Directory.SetCurrentDirectory(tempDir);
+            var outputFile = PathHelpers.SafePathCombine(tempDir, "capture.json");
+
+            using var context = Context.Create(["--capture", "--job-id", "bom-job", "--output", outputFile, "--silent"]);
+
+            // Act - Run capture
+            Program.Run(context);
+
+            // Assert - The capture starts with its JSON text, not EF BB BF
+            Assert.Equal(0, context.ExitCode);
+            var bytes = File.ReadAllBytes(outputFile);
+            Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                "A JSON capture must not start with a UTF-8 byte order mark");
+            Assert.Equal("bom-job", VersionInfo.LoadFromFile(outputFile).JobId);
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(currentDir);
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that Context correctly stores tool names from the -- separator.
     /// </summary>
     [Fact]

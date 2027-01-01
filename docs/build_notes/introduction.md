@@ -24,6 +24,13 @@ SPDX SBOMs conform to the NTIA 2021 minimum elements.
 
 ## Behavior Changes
 
+VersionMark writes every file it produces as UTF-8 without a byte order mark: the `--capture` JSON file, the
+`--report` Markdown file, the `--log` file, and the `--results` TRX or JUnit XML file. Earlier versions, up to and
+including 2.1.1, wrote the capture and the report with a leading `EF BB BF`, which RFC 8259 section 8.1 forbids at the
+start of a JSON text and which strict readers reject. VersionMark still reads a capture that starts with a byte order
+mark, so captures written by 2.1.1 keep working with `--publish`. A consumer that compared the leading bytes of these
+files would see the change; no such consumer is known to DEMA Consulting.
+
 VersionMark reads `.versionmark.yaml` as strict YAML 1.2 with the Core schema. The following input, which was accepted
 before, is now an error that is reported with its line and column. No real configuration file known to DEMA Consulting
 uses any of it.

@@ -138,3 +138,7 @@ did not exist. This scenario is tested by `Program_Run_WithPublishCommand_Missin
 `--silent`, `--log`, and a report folder that cannot be created sets exit code 1, writes nothing to
 the console, and records the `Error:` line in the log file. This scenario is tested by
 `Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext`.
+
+**Program_Run_WithPublishCommandBomCapture_ReadsCaptureAndWritesReportWithoutBom**: Publish mode reads a capture that
+starts with a byte order mark and writes a Markdown report that does not. This scenario is tested by
+`Program_Run_WithPublishCommandBomCapture_ReadsCaptureAndWritesReportWithoutBom`.

@@ -28,6 +28,16 @@ namespace DemaConsulting.VersionMark.Utilities;
 internal static class PathHelpers
 {
     /// <summary>
+    ///     UTF-8 encoding that does not emit a byte order mark, used for every file the tool writes.
+    /// </summary>
+    /// <remarks>
+    ///     <see cref="System.Text.Encoding.UTF8"/> emits the <c>EF BB BF</c> preamble, which RFC 8259 section 8.1
+    ///     forbids at the start of a JSON text and which strict readers reject. Files are read with the default
+    ///     UTF-8 decoding, which accepts and skips a byte order mark, so files written by earlier versions still load.
+    /// </remarks>
+    internal static readonly System.Text.UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
+    /// <summary>
     ///     Safely combines two paths, ensuring the resolved combined path stays within the base directory.
     /// </summary>
     /// <param name="basePath">The base path.</param>

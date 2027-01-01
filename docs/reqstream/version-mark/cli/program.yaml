@@ -50,6 +50,7 @@ sections:
                   - Program_Run_WithPublishCommandCustomDepth_AdjustsHeadingLevels
                   - Program_Run_WithPublishCommand_MissingReportFolder_CreatesFolder
                   - Program_Run_WithPublishCommand_ReportFolderIsFile_ReportsErrorThroughContext
+                  - Program_Run_WithPublishCommandBomCapture_ReadsCaptureAndWritesReportWithoutBom
 
               - id: VersionMark-Program-RunLint
                 title: The Program class shall orchestrate the lint workflow.
