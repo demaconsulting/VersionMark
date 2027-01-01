@@ -192,7 +192,7 @@ internal sealed class Context : IDisposable
             // Create the folder of the log file when it does not exist
             PathHelpers.CreateParentDirectory(logFile);
 
-            _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };
+            _logWriter = new StreamWriter(logFile, append: false, PathHelpers.Utf8NoBom) { AutoFlush = true };
         }
         // Generic catch is justified here to wrap any file system exception with context.
         // Expected exceptions include IOException, UnauthorizedAccessException, ArgumentException,

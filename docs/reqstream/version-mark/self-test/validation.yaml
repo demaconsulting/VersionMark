@@ -68,6 +68,7 @@ sections:
                   - SelfTest_Run_WithResultsXmlFlag_WritesJUnitResultsFile
                   - SelfTest_Run_ResultsInMissingFolder_CreatesFolder
                   - SelfTest_Run_ResultsFolderIsFile_ReportsError
+                  - SelfTest_Run_WithResultsFlag_WritesResultsFileWithoutByteOrderMark
 
               - id: VersionMark-Validation-InformationTable
                 title: >-

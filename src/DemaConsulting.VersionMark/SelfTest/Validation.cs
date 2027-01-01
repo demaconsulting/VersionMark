@@ -159,7 +159,7 @@ tools:
     command: dotnet --version
     regex: '(?<version>\d+\.\d+\.\d+)'
 ";
-            File.WriteAllText(configFile, configContent, System.Text.Encoding.UTF8);
+            File.WriteAllText(configFile, configContent, PathHelpers.Utf8NoBom);
 
             // Build command line arguments for capture
             var args = new List<string>
@@ -386,7 +386,7 @@ tools:
     command: dotnet --version
     regex: '(?<version>\d+\.\d+\.\d+)'
 ";
-            File.WriteAllText(configFile, configContent, System.Text.Encoding.UTF8);
+            File.WriteAllText(configFile, configContent, PathHelpers.Utf8NoBom);
 
             // Build command line arguments for lint
             var args = new List<string>
@@ -448,7 +448,7 @@ tools:
   dotnet:
     command: dotnet --version
 ";
-            File.WriteAllText(configFile, configContent, System.Text.Encoding.UTF8);
+            File.WriteAllText(configFile, configContent, PathHelpers.Utf8NoBom);
 
             // Build command line arguments for lint
             var args = new List<string>
@@ -522,7 +522,7 @@ tools:
 
             // Create the folder of the results file when it does not exist, then write the file
             PathHelpers.CreateParentDirectory(context.ResultsFile);
-            File.WriteAllText(context.ResultsFile, content);
+            File.WriteAllText(context.ResultsFile, content, PathHelpers.Utf8NoBom);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }
         // Generic catch is justified here as a top-level handler to log file write errors

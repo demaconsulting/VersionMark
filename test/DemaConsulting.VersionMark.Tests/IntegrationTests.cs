@@ -1004,6 +1004,40 @@ tools:
     }
 
     /// <summary>
+    ///     Test that every file the tool writes (capture, log, results, and report) is UTF-8 without a byte order mark.
+    /// </summary>
+    [Fact]
+    public void VersionMark_OutputFiles_AreWrittenWithoutByteOrderMark()
+    {
+        // Arrange: paths for every kind of output file
+        using var testDir = new TestDirectory(copyConfig: true);
+        var captureFile = PathHelpers.SafePathCombine(testDir.Path, "capture.json");
+        var reportFile = PathHelpers.SafePathCombine(testDir.Path, "report.md");
+        var logFile = PathHelpers.SafePathCombine(testDir.Path, "validate.log");
+        var resultsFile = PathHelpers.SafePathCombine(testDir.Path, "validate.trx");
+
+        // Act: capture, publish, and validate with log and results
+        var captureExit = Runner.Run(
+            out _, "dotnet", _dllPath, "--capture", "--job-id", "bom-job", "--output", captureFile, "--", "dotnet");
+        var publishExit = Runner.Run(
+            out _, "dotnet", _dllPath, "--publish", "--report", reportFile, "--", captureFile);
+        var validateExit = Runner.Run(
+            out _, "dotnet", _dllPath, "--validate", "--log", logFile, "--results", resultsFile);
+
+        // Assert: each file exists, has content, and does not start with EF BB BF
+        Assert.Equal(0, captureExit);
+        Assert.Equal(0, publishExit);
+        Assert.Equal(0, validateExit);
+        foreach (var file in new[] { captureFile, reportFile, logFile, resultsFile })
+        {
+            var bytes = File.ReadAllBytes(file);
+            Assert.NotEmpty(bytes);
+            Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                $"'{Path.GetFileName(file)}' must not start with a UTF-8 byte order mark");
+        }
+    }
+
+    /// <summary>
     ///     Test that a log folder that cannot be created is reported as an error with exit code 1.
     /// </summary>
     [Fact]

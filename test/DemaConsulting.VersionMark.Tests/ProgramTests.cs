@@ -661,6 +661,61 @@ tools:
     }
 
     /// <summary>
+    ///     Test that publish reads a capture that starts with a byte order mark (written by VersionMark 2.1.1)
+    ///     and writes the Markdown report as UTF-8 without a byte order mark.
+    /// </summary>
+    [Fact]
+    public void Program_Run_WithPublishCommandBomCapture_ReadsCaptureAndWritesReportWithoutBom()
+    {
+        // Arrange - Set up a temp directory with a BOM-prefixed capture
+        var currentDir = Directory.GetCurrentDirectory();
+        var tempDir = PathHelpers.SafePathCombine(Path.GetTempPath(), Path.GetRandomFileName());
+        var jsonFile = PathHelpers.SafePathCombine(tempDir, "versionmark-old.json");
+        var reportFile = PathHelpers.SafePathCombine(tempDir, "report.md");
+
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            Directory.SetCurrentDirectory(tempDir);
+            File.WriteAllText(
+                jsonFile,
+                "{\"JobId\":\"job-old\",\"Versions\":{\"dotnet\":\"8.0.0\"}}",
+                System.Text.Encoding.UTF8);
+
+            var originalOut = Console.Out;
+            try
+            {
+                using var outWriter = new StringWriter();
+                Console.SetOut(outWriter);
+                using var context = Context.Create(["--publish", "--report", reportFile]);
+
+                // Act - Run publish command
+                Program.Run(context);
+
+                // Assert - The old capture is read and the report has no byte order mark
+                Assert.Equal(0, context.ExitCode);
+                var bytes = File.ReadAllBytes(reportFile);
+                Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                    "The Markdown report must not start with a UTF-8 byte order mark");
+                Assert.Contains("dotnet", File.ReadAllText(reportFile));
+                Assert.Contains("8.0.0", File.ReadAllText(reportFile));
+            }
+            finally
+            {
+                Console.SetOut(originalOut);
+            }
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(currentDir);
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, true);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that Run with publish command respects report-depth parameter.
     ///     What is tested: PUB-003, FMT-005 - Report depth controls markdown heading levels
     ///     What the assertions prove: Custom report depth is applied to generated markdown

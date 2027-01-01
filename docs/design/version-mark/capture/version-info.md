@@ -30,18 +30,19 @@ JSON representation produced by `SaveToFile`:
 ```
 
 Property names in JSON match C# property names exactly because no `JsonPropertyName`
-attributes are applied. Files are UTF-8 encoded with indentation for human readability
-and diff-friendliness.
+attributes are applied. Files are UTF-8 encoded without a byte order mark (RFC 8259 section 8.1) and indented for
+human readability and diff-friendliness.
 
 #### Key Methods
 
-**`SaveToFile(string path)`** — Serializes the record to indented JSON using
-`JsonSerializer.Serialize` with `WriteIndented = true` and writes it to `path` using UTF-8
-encoding. Creates the folder of `path` with `PathHelpers.CreateParentDirectory` when it does not
-exist. Overwrites the file if it already exists.
+**`SaveToFile(string path)`** — Serializes the record to indented JSON using `JsonSerializer.Serialize` with
+`WriteIndented = true` and writes it to `path` as UTF-8 without a byte order mark (`PathHelpers.Utf8NoBom`;
+`Encoding.UTF8` would emit `EF BB BF`). Creates the folder of `path` with `PathHelpers.CreateParentDirectory` when it
+does not exist. Overwrites the file if it already exists.
 
 **`LoadFromFile(string path)` (static)** — Symmetric counterpart to `SaveToFile`. Checks
-file existence, reads the file as UTF-8, deserializes via
+file existence, reads the file as UTF-8 (a leading byte order mark, as written by VersionMark 2.1.1 and earlier, is
+skipped), deserializes via
 `JsonSerializer.Deserialize<VersionInfo>`, and validates the result is not null. Returns
 the deserialized `VersionInfo` record.
 

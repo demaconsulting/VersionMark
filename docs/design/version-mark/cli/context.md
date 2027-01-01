@@ -45,11 +45,11 @@ mode); using `--` outside capture or publish mode throws `ArgumentException`. Bo
 `InvalidOperationException` if the log file specified via `--log` cannot be opened. Returns
 the populated `Context`.
 
-**`OpenLogFile(string path)`** — Calls `PathHelpers.CreateParentDirectory` so that a log file in a
-folder that does not exist yet can be written, then opens a `StreamWriter` with `AutoFlush = true`
-to `path`. Subsequent `WriteLine` and `WriteError` calls also write to this stream. If the folder
-cannot be created or the file cannot be opened, `InvalidOperationException` is thrown with
-contextual information.
+**`OpenLogFile(string path)`** — Calls `PathHelpers.CreateParentDirectory` so that a log file in a folder that does not
+exist yet can be written, then opens a `StreamWriter` with `AutoFlush = true` to `path`, encoded as UTF-8 without a byte
+order mark (`PathHelpers.Utf8NoBom`). Subsequent `WriteLine` and `WriteError` calls also write to this stream. If the
+folder cannot be created or the file cannot be opened, `InvalidOperationException` is thrown with contextual
+information.
 
 **Option values** — An option that takes a value (`--log`, `--results`, `--job-id`, `--output`,
 `--report`, `--depth`, `--report-depth`) treats a following token that is one of the tool's own

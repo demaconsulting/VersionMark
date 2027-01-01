@@ -63,3 +63,11 @@ folder cannot be created, because an existing file has its name, throws
 **VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile**: `SaveToFile` into a folder that does not exist creates
 the folder and writes a file that loads back. This scenario is tested by
 `VersionInfo_SaveToFile_MissingFolder_CreatesFolderAndFile`.
+
+**VersionInfo_SaveToFile_WritesUtf8WithoutByteOrderMark**: `SaveToFile` writes a capture whose first byte is
+`{`, not the `EF BB BF` byte order mark, and whose non-ASCII content loads back. This scenario is tested by
+`VersionInfo_SaveToFile_WritesUtf8WithoutByteOrderMark`.
+
+**VersionInfo_LoadFromFile_FileWithByteOrderMark_ReadsJsonFile**: `LoadFromFile` reads a capture that starts with a
+byte order mark, as written by VersionMark 2.1.1. This scenario is tested by
+`VersionInfo_LoadFromFile_FileWithByteOrderMark_ReadsJsonFile`.

@@ -200,3 +200,7 @@ folder is created. This scenario is tested by `Context_Create_LogFlag_MissingFol
 **Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException**: A log folder that cannot be created, because an
 existing file has its name, throws `InvalidOperationException` ("Failed to open log file"). This scenario is tested by
 `Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException`.
+
+**Context_Create_LogFlag_WritesLogWithoutByteOrderMark**: The log file starts with its text, not the `EF BB BF` byte
+order mark, and a non-ASCII character is still written as UTF-8. This scenario is tested by
+`Context_Create_LogFlag_WritesLogWithoutByteOrderMark`.

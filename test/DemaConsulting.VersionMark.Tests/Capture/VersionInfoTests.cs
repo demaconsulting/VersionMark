@@ -131,6 +131,67 @@ public class VersionInfoTests
     }
 
     /// <summary>
+    ///     Test SaveToFile writes UTF-8 without a byte order mark (RFC 8259 section 8.1) and the file loads back.
+    /// </summary>
+    [Fact]
+    public void VersionInfo_SaveToFile_WritesUtf8WithoutByteOrderMark()
+    {
+        // Arrange: a capture with a non-ASCII value, to prove the content is still UTF-8
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            var versionInfo = new VersionInfo("job-bom", new Dictionary<string, string> { ["tool"] = "1.0.0-é" });
+
+            // Act
+            versionInfo.SaveToFile(tempFile);
+
+            // Assert: the file starts with the JSON text, not EF BB BF, and decodes as UTF-8
+            var bytes = File.ReadAllBytes(tempFile);
+            Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                "A JSON capture must not start with a UTF-8 byte order mark");
+            Assert.Equal((byte)'{', bytes[0]);
+            Assert.Equal("1.0.0-é", VersionInfo.LoadFromFile(tempFile).Versions["tool"]);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Test LoadFromFile still reads a capture that starts with a byte order mark, as written by VersionMark 2.1.1.
+    /// </summary>
+    [Fact]
+    public void VersionInfo_LoadFromFile_FileWithByteOrderMark_ReadsJsonFile()
+    {
+        // Arrange: write the capture the way VersionMark 2.1.1 did, with the UTF-8 preamble
+        var tempFile = Path.GetTempFileName();
+        try
+        {
+            const string json = "{\"JobId\":\"job-old\",\"Versions\":{\"dotnet\":\"8.0.0\"}}";
+            File.WriteAllText(tempFile, json, System.Text.Encoding.UTF8);
+            Assert.True(File.ReadAllBytes(tempFile).AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }));
+
+            // Act
+            var versionInfo = VersionInfo.LoadFromFile(tempFile);
+
+            // Assert
+            Assert.Equal("job-old", versionInfo.JobId);
+            Assert.Equal("8.0.0", versionInfo.Versions["dotnet"]);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test SaveToFile and LoadFromFile round-trip preserves data.
     /// </summary>
     [Fact]

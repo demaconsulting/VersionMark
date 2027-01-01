@@ -117,7 +117,9 @@ sections:
             children:
               - VersionMark-VersionInfo-Save
               - VersionMark-VersionInfo-WriteError
+              - VersionMark-VersionInfo-Utf8NoBom
             tests:
+              - Capture_Run_WritesCaptureWithoutByteOrderMark
               - Capture_SaveAndLoad_PreservesAllVersionData
               - Capture_MultipleCaptures_EachFileHasDistinctJobId
 

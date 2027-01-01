@@ -68,7 +68,9 @@ same width even when a value (such as a long Linux OS description) exceeds 50 ch
 **`WriteResultsFile(Context context, TestResults results)` (private static)** — Inspects
 the extension of `context.ResultsFile`: `.trx` → `TrxSerializer.Serialize`; `.xml` →
 `JUnitSerializer.Serialize`; other → `context.WriteError`. Before writing, it creates the folder
-of the results file with `PathHelpers.CreateParentDirectory` when it does not exist.
+of the results file with `PathHelpers.CreateParentDirectory` when it does not exist, and writes the file as UTF-8
+without a byte order mark (`PathHelpers.Utf8NoBom`). The temporary configuration files of the scenarios are written the
+same way.
 
 #### Error Handling
 

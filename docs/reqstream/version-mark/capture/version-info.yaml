@@ -51,3 +51,19 @@ sections:
                   the failure rather than silently producing an incomplete artifact.
                 tests:
                   - VersionInfo_SaveToFile_InvalidPath_ThrowsInvalidOperationException
+
+              - id: VersionMark-VersionInfo-Utf8NoBom
+                title: The VersionInfo class shall write JSON files as UTF-8 without a byte order mark.
+                justification: |
+                  RFC 8259 section 8.1 forbids a byte order mark at the start of a JSON text, and strict
+                  readers, such as the variable file of SbomMark, reject a capture that starts with one.
+                tests:
+                  - VersionInfo_SaveToFile_WritesUtf8WithoutByteOrderMark
+
+              - id: VersionMark-VersionInfo-ReadBom
+                title: The VersionInfo class shall read a JSON file that starts with a UTF-8 byte order mark.
+                justification: |
+                  Captures written by VersionMark 2.1.1 and earlier start with a byte order mark and must
+                  keep working when they are published or merged.
+                tests:
+                  - VersionInfo_LoadFromFile_FileWithByteOrderMark_ReadsJsonFile

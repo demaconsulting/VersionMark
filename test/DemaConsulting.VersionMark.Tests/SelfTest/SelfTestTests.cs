@@ -94,6 +94,37 @@ public class SelfTestTests
     }
 
     /// <summary>
+    ///     Test that the TRX and JUnit results files are written without a byte order mark.
+    /// </summary>
+    [Theory]
+    [InlineData(".trx")]
+    [InlineData(".xml")]
+    public void SelfTest_Run_WithResultsFlag_WritesResultsFileWithoutByteOrderMark(string extension)
+    {
+        // Arrange - Set up a results file path
+        var resultsFile = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}{extension}");
+        try
+        {
+            using var context = Context.Create(["--validate", "--silent", "--results", resultsFile]);
+
+            // Act - Run self-validation with --results
+            Validation.Run(context);
+
+            // Assert - The results file starts with its XML text, not EF BB BF
+            var bytes = File.ReadAllBytes(resultsFile);
+            Assert.False(bytes.AsSpan().StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }),
+                "The results file must not start with a UTF-8 byte order mark");
+        }
+        finally
+        {
+            if (File.Exists(resultsFile))
+            {
+                File.Delete(resultsFile);
+            }
+        }
+    }
+
+    /// <summary>
     ///     Test that the self-validation pipeline writes a ## heading when --depth 2 is specified.
     ///     What is tested: The --depth argument controls the heading level in the self-validation report
     ///     What the assertions prove: Output contains "## DEMA Consulting VersionMark" with depth 2

@@ -137,17 +137,19 @@ The self-validation suite includes the following named tests:
 
 **`versionmark-<id>.json`**: Capture output / publish input file.
 
-- *Type*: File (JSON indented UTF-8).
+- *Type*: File (JSON indented UTF-8, no byte order mark).
 - *Role*: Provider (written by capture mode) and Consumer (read by publish mode).
 - *Contract*: Contains `JobId` (string) and `Versions` (object mapping tool names to version
   strings). Property names match C# property names directly. Default filename is
   `versionmark-<job-id>.json`; overridden with `--output`. The folder of the file is created when it
   does not exist.
-- *Constraints*: Written by capture mode; read by publish mode. Overwritten if already exists.
+- *Constraints*: Written by capture mode; read by publish mode. Overwritten if already exists. Written without a
+  byte order mark (RFC 8259 section 8.1), but a file that starts with one, as written by VersionMark 2.1.1 and
+  earlier, is still read.
 
 **`<report>.md`**: Markdown version report.
 
-- *Type*: File (Markdown UTF-8).
+- *Type*: File (Markdown UTF-8, no byte order mark).
 - *Role*: Provider — written by publish mode.
 - *Contract*: Contains a `Tool Versions` section with markdown bullet items. Heading level
   controlled by `--report-depth` (default: value of `--depth`, which defaults to `1`).
@@ -157,7 +159,7 @@ The self-validation suite includes the following named tests:
 
 **`<log>.log`**: Optional log file.
 
-- *Type*: File (plain text UTF-8, auto-flush).
+- *Type*: File (plain text UTF-8, no byte order mark, auto-flush).
 - *Role*: Provider — optionally written when `--log <file>` is specified.
 - *Contract*: Contains the same output as stdout, including error messages. Its folder is created
   when it does not exist.
@@ -166,7 +168,7 @@ The self-validation suite includes the following named tests:
 
 **`<results>.trx` / `<results>.xml`**: Optional validation results file.
 
-- *Type*: File (TRX XML or JUnit XML UTF-8).
+- *Type*: File (TRX XML or JUnit XML UTF-8, no byte order mark).
 - *Role*: Provider — optionally written when `--results <file>` is specified in validate mode.
 - *Contract*: `.trx` extension → TRX format (MSTest compatible); `.xml` extension → JUnit
   XML format. Other extensions produce an error via `context.WriteError`. The folder of the file is

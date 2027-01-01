@@ -123,3 +123,10 @@ sections:
                 tests:
                   - Context_Create_LogFlag_MissingFolder_CreatesFolder
                   - Context_Create_LogFlag_FolderIsFile_ThrowsInvalidOperationException
+
+              - id: VersionMark-Context-LogEncoding
+                title: The Context class shall write the log file as UTF-8 without a byte order mark.
+                justification: |
+                  A log file that starts with a byte order mark breaks tools that compare or parse its first line.
+                tests:
+                  - Context_Create_LogFlag_WritesLogWithoutByteOrderMark

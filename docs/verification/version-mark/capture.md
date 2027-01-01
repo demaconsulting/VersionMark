@@ -60,6 +60,10 @@ scenario is tested by `Capture_Run_MissingConfig_ReportsError`.
 **Capture_SaveAndLoad_PreservesAllVersionData**: A save and load cycle preserves all
 version data. This scenario is tested by `Capture_SaveAndLoad_PreservesAllVersionData`.
 
+**Capture_Run_WritesCaptureWithoutByteOrderMark**: The capture written by capture mode does not start with the
+`EF BB BF` byte order mark and loads back. This scenario is tested by
+`Capture_Run_WritesCaptureWithoutByteOrderMark`.
+
 **Capture_MultipleCaptures_EachFileHasDistinctJobId**: Multiple capture files each have a
 distinct job ID. This scenario is tested by
 `Capture_MultipleCaptures_EachFileHasDistinctJobId`.
